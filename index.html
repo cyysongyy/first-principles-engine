@@ -81,12 +81,119 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px}
 
 <script>
 const $=q=>document.querySelector(q);
-/* ---------- i18n (UI chrome + step titles) ---------- */
+/* ---------- i18n: UI chrome + step titles ---------- */
 const TX={en:{new:'+ New problem',del:'Delete',quick:'Quick mode',full:'Full mode',bk:'Backup',rs:'Restore',back:'← Back',next:'Next →',str:'Foundation strength',
   steps:['Frame','Assumptions','Truths','Rebuild','Compare','Test','Loop','Map','Decide']},
  zh:{new:'+ 新問題',del:'刪除',quick:'快速模式',full:'完整模式',bk:'備份',rs:'還原',back:'← 上一步',next:'下一步 →',str:'地基強度',
   steps:['定義問題','檢視假設','基礎事實','重新建構','比較方案','實驗設計','回饋迴圈','圖形總覽','決策紀錄']}};
 const t=k=>TX[DB.lang||'en'][k];
+
+/* ---------- i18n: full-page translation layer ---------- */
+const ZH={
+'Untitled problem':'未命名問題',
+'This tool structures your thinking; it does not know the answer. Everything stays in this browser.':'這個工具協助你整理思考，它並不知道答案。所有資料都只存在這個瀏覽器裡。',
+'A badly framed problem gets a brilliant answer to the wrong question. Be concrete and measurable.':'問題定義得不好，再漂亮的答案也解錯了題。請寫得具體、可衡量。',
+'The problem, in one or two sentences':'用一兩句話寫下問題',
+'e.g. Students forget what they learn within a week':'例：學生在一週內就忘記學過的內容',
+'Is this a goal, or a solution in disguise?':'這是目標，還是偽裝成問題的解法？',
+'Choose...':'請選擇……','A goal (an outcome I want)':'目標（我想要的結果）','A solution / method I have already chosen':'解法／方法（我已經選好的做法）',
+'Strip the method away: what outcome is it a means to? Rewrite the problem as that outcome.':'先拿掉方法：它是為了達成什麼結果？請把問題改寫成那個結果。',
+'Three alternative framings':'三種替代的問題定義','same situation, different problem statements':'同一情境，不同的問題陳述',
+'What does "solved" look like?':'「解決了」是什麼樣子？','a number, a date, or an observable result':'一個數字、一個日期，或可觀察的結果',
+'e.g. 80% recall after 4 weeks, by June':'例：六月前，四週後的記憶保留率達 80%',
+'Dig to the root goal':'挖到最根本的目標','ask "why does this matter?" until the answer stops changing':'一直問「為什麼這很重要？」直到答案不再改變',
+'Why does it matter?':'為什麼這很重要？','And why does that matter?':'那又為什麼重要？','Underneath that, what do I really want?':'再往下，我真正想要的是什麼？',
+'Constraints':'限制條件','hard = cannot change; soft = habit or preference':'硬性＝無法改變；軟性＝習慣或偏好',
+'e.g. Budget under NT$50,000':'例：預算低於 NT$50,000','Hard':'硬性','Soft':'軟性','+ Add constraint':'+ 新增限制',
+'Most "facts" are inherited conventions. Write each belief you lean on, then judge it.':'許多「事實」其實只是繼承來的慣例。請寫下你依賴的每個信念，再逐一判斷。',
+'A truth needs an evidence type and a note; confidence weights it.':'要算「事實」，必須有證據類型和說明；信心度會影響權重。',
+'We have always...':'我們一直都……','Everyone knows...':'大家都知道……',"We can't, because...":'我們不能，因為……','It has to be...':'一定要……',
+'The expert / boss said...':'專家／主管說……',"It's too expensive / hard to...":'要……太貴／太難了',
+'Seed from template:':'從範本帶入：','School':'學校','Business':'企業','Personal':'個人','Technical':'技術',
+'State the belief...':'寫下這個信念……','Source':'來源','Verdict':'判斷','Evidence type':'證據類型',
+'Convention':'慣例','Analogy':'類比','Authority':'權威','Fear / emotion':'恐懼／情緒','My own data':'我自己的資料','Physics / logic':'物理／邏輯',
+'Needs testing':'需要測試','Fundamental truth':'基本事實','Discard (habit)':'捨棄（只是習慣）',
+'No evidence yet':'尚無證據','Measured data':'實測數據','Law / logic':'定律／邏輯','Contract / rule':'合約／規定','Direct observation':'直接觀察',
+'Evidence detail, or "what would make this false?"':'證據細節，或「什麼情況會讓它不成立？」',
+'The measurement, law, contract clause, observation...':'量測結果、定律、合約條款、觀察到的現象……',
+'Confidence':'信心度','Needs an evidence type and a note: until then it counts as unproven.':'需要證據類型和說明；在此之前只算未證實。','+ Add belief':'+ 新增信念',
+'Students need homework to learn':'學生需要作業才能學會','A class period must be 40 minutes':'一節課必須是 40 分鐘','Test scores measure learning':'考試分數能衡量學習','Parents expect more homework':'家長期待更多作業',
+'Customers want more features':'客戶想要更多功能','We must match competitor prices':'我們必須跟上競爭對手的價格','Growth requires more headcount':'成長需要增加人力',
+'I do not have enough time':'我沒有足夠的時間','I need motivation before I can start':'我要有動力才能開始','Others expect me to do it this way':'別人期待我用這種方式做',
+'We must rewrite from scratch':'我們必須從頭重寫','This has to run in real time':'這必須即時運作','The current stack is the limit':'現有的技術架構就是上限',
+'The bedrock everything else must be built on: laws of nature, math and logic, hard resource limits, basic human needs.':'一切必須建立其上的基石：自然定律、數學與邏輯、硬性資源限制、人的基本需求。',
+'Proven in step 2':'第 2 步已證實','None yet. Mark beliefs as truths with evidence.':'尚無。請把有證據的信念標為基本事實。',
+'Add more fundamental truths':'補充更多基本事實','what is physically, logically or economically unavoidable here?':'在這裡，哪些在物理、邏輯或經濟上是無法避免的？','+ Add truth':'+ 新增事實',
+'Split the goal until every leaf is either verifiable or something you control. Then design options from the truths, not the old solution.':'把目標拆解到每個末端都是「可驗證」或「你能掌控」的東西。再從基本事實出發設計方案，而不是沿用舊解法。',
+'Components':'元件','use "+ split" to break any part down again':'按「+ split」可把任何部分再拆小','Component':'元件','+ split':'+ 拆分','+ Add component':'+ 新增元件',
+'Thinking lenses':'思考透鏡',
+'Zero-base':'從零開始','Starting from scratch with only proven truths, what would I build?':'只用已證實的事實，從頭開始，我會建構什麼？',
+'Inversion':'反向思考','What would guarantee failure? Do the opposite.':'怎麼做會保證失敗？那就反過來做。',
+'Delete a constraint':'刪掉一個限制','Pick a belief marked "to test" and pretend it is false.':'挑一個標為「需要測試」的信念，假設它是錯的。',
+'Physical limit':'物理極限','What is the theoretical best? Why is today far from it?':'理論上的最佳是什麼？現況為什麼離它很遠？',
+'Cross-domain':'跨領域','Who solved a structurally identical problem elsewhere?':'別的領域，誰解決過結構相同的問題？',
+'10x not 10%':'十倍而非 10%','What would a 10x solution have to ignore?':'十倍好的解法必須忽略什麼？',
+'Candidate solutions':'候選方案','aim for at least 3, including one radical':'至少 3 個，其中要有一個激進的','Describe the option...':'描述這個方案……','+ Add option':'+ 新增方案',
+'Add options in step 4 first.':'請先在第 4 步新增方案。',
+'Score 1-5 (5 = best); leave at "?" if you do not know, which counts as neutral and is flagged. Add real estimates for expected value.':'請評 1 到 5 分（5 最好）；不知道就留在「?」，會視為中性並加以標示。填入實際估計值可算出期望值。',
+'(untitled option)':'（未命名方案）',
+'Impact if it works':'成功時的影響','Low cost':'低成本','Speed':'速度','Reversible':'可逆','Low risk':'低風險',
+'Benefit if it works':'成功時的效益','Cost':'成本','Success probability %':'成功機率 %','Expected value =':'期望值 =',
+'Lead margin:':'領先差距：',', it would overtake the leader: check that score.':'得 5 分，就會超越領先者：請再檢查這個評分。',
+'points. No single score change on the runner-up would flip the result.':'分。亞軍任何單一評分的變動都不會翻轉結果。',
+'Impact':'影響','Safety':'安全',
+'Find the assumption that hurts most if wrong and test it small and fast. Then attack your own preferred option.':'找出「錯了傷害最大」的假設，用小而快的方式測試。再回頭挑戰你自己偏好的方案。',
+'Leading option':'領先方案','Riskiest assumption':'風險最高的假設','Smallest test that could prove it wrong':'最小、能證明它錯誤的測試',
+'One class, one week, one prototype, one conversation...':'一個班、一週、一個原型、一次對話……',
+'Success metric':'成功指標','Kill criterion':'終止條件','Review date':'檢討日期',
+'Premortem':'事前驗屍','it is a year later and this failed: why?':'一年後這個方案失敗了：為什麼？',
+'Steelman the runner-up':'為亞軍方案辯護','the strongest honest case for the option you did not pick':'替你沒選的方案，寫出最有力又誠實的理由',
+'What evidence would change my mind?':'什麼證據會讓我改變想法？',
+'Run the experiment, record what happened, and feed it back. Confirmed beliefs become truths; refuted ones are discarded. Then loop again from the assumptions.':'執行實驗、記錄結果並回饋。被證實的信念成為基本事實，被推翻的就捨棄。然後從假設重新跑下一輪。',
+'(none chosen in step 6)':'（第 6 步尚未選擇）','Result':'結果','Not run yet':'尚未執行','Confirmed':'已證實','Refuted':'已推翻','Inconclusive':'無定論',
+'What actually happened?':'實際發生了什麼？','numbers beat impressions':'數字比印象可靠','Apply result to beliefs':'把結果套用到信念',
+'Applied: your belief list has been updated.':'已套用：你的信念清單已更新。','Foundation strength by loop':'各輪的地基強度',
+'See the whole problem at a glance. The charts update as you fill in the earlier steps.':'一眼看完整個問題。前面步驟填寫的內容會即時更新這些圖表。',
+'Problem map':'問題地圖','Belief breakdown':'信念分佈','Option comparison':'方案比較',
+'Add beliefs in step 2 to see this chart.':'請在第 2 步新增信念，才會顯示這張圖。','Add and score options in steps 4-5 to see this chart.':'請在第 4、5 步新增並評分方案，才會顯示這張圖。',
+'foundation':'地基','Proven truth':'已證實的事實','Unproven':'未證實','To test':'待測試','Discarded':'已捨棄',
+'Problem':'問題','Truths':'基本事實','Experiment':'實驗','Options':'方案','none':'無',
+'pending':'尚未執行','confirmed':'已證實','refuted':'已推翻','inconclusive':'無定論',
+'Your reasoning, captured so you or others can audit it later.':'把你的推理記錄下來，之後你或別人都能檢視。','Copy Markdown':'複製 Markdown','Download .md':'下載 .md',
+'Quick mode':'快速模式','Three questions. Switch to full mode when it deserves more.':'只問三個問題。事情值得更深入時，再切換到完整模式。',
+'1 · What am I trying to achieve?':'1 · 我想達成什麼？','2 · What belief am I taking for granted, and what is the evidence?':'2 · 我把什麼信念視為理所當然？證據是什麼？',
+"Evidence, or 'none: it is just habit'":'寫下證據，或寫「沒有，只是習慣」','3 · What is the smallest test that could prove it wrong?':'3 · 最小、能證明它錯誤的測試是什麼？',
+'Delete this problem permanently?':'確定要永久刪除這個問題嗎？','Merge the backup into your current problems?':'要把備份合併到目前的問題清單嗎？','That file is not a valid backup.':'這不是有效的備份檔。'
+};
+const RX=[
+ [/^(\d+) proven · (\d+) unproven · (\d+) to test · (\d+) dropped$/,m=>`${m[1]} 已證實 · ${m[2]} 未證實 · ${m[3]} 待測試 · ${m[4]} 已捨棄`],
+ [/^Loop \d+(?: · Loop \d+)*$/,m=>m[0].replace(/Loop (\d+)/g,'第$1輪')],
+ [/^(\d+) proven$/,m=>`${m[1]} 項已證實`],
+ [/^(\d+) parts$/,m=>`${m[1]} 個元件`],
+ [/^(\d+) · best (\d+)$/,m=>`${m[1]} 個 · 最高 ${m[2]}`],
+ [/^(Proven truth|Unproven|To test|Discarded) · (\d+)$/,m=>`${ZH[m[1]]} · ${m[2]}`],
+ [/^(\d+) unknown score\(s\)$/,m=>`${m[1]} 項評分未知`],
+ [/^Loop (\d+) · tested assumption$/,m=>`第 ${m[1]} 輪 · 受測假設`],
+ [/^Start loop (\d+) →$/,m=>`開始第 ${m[1]} 輪 →`],
+ [/^points\. If "(.*)" scored 5 on$/,m=>`分。若「${m[1]}」在`],
+ [/^Reframe (\d): what if the real problem is\.\.\.\?$/,m=>`重新定義 ${m[1]}：如果真正的問題是……？`]
+];
+const tr=s=>DB.lang==='zh'?(ZH[s]||s):s;
+const zhOf=tr;
+function trText(s){
+  const k=s.trim();if(!k)return s;
+  let z=ZH[k];
+  if(z===undefined&&k.includes(' or ')){const p=k.split(' or ');if(p.every(x=>ZH[x]!==undefined))z=p.map(x=>ZH[x]).join(' 或 ')}
+  if(z===undefined)for(const [re,f] of RX){const m=k.match(re);if(m){z=f(m);break}}
+  return z===undefined?s:s.replace(k,()=>z);
+}
+function applyLang(root){
+  if(!root||DB.lang!=='zh')return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];let n;
+  while(n=w.nextNode())list.push(n);
+  for(const x of list){const p=x.parentNode&&x.parentNode.nodeName;if(['TEXTAREA','PRE','SCRIPT','STYLE'].includes(p))continue;x.nodeValue=trText(x.nodeValue)}
+  root.querySelectorAll('[placeholder]').forEach(e=>{e.placeholder=trText(e.placeholder)});
+}
 
 /* ---------- storage ---------- */
 let DB;
@@ -205,7 +312,7 @@ const STEPS=[
   ${s.beliefs.map((b,i)=>`<div class="card ${b.v}">
    <div class="row"><textarea data-k="beliefs.${i}.text" placeholder="State the belief..." style="min-height:48px">${esc(b.text)}</textarea><button class="x" data-del="beliefs:${i}">✕</button></div>
    <div class="grid3">
-    <div><span class="hint">Source</span><select data-k="beliefs.${i}.src">${SOURCES.map(o=>`<option${o===b.src?' selected':''}>${o}</option>`).join('')}</select></div>
+    <div><span class="hint">Source</span><select data-k="beliefs.${i}.src">${SOURCES.map(o=>`<option value="${esc(o)}"${o===b.src?' selected':''}>${o}</option>`).join('')}</select></div>
     <div><span class="hint">Verdict</span><select data-k="beliefs.${i}.v" data-re="1">
       <option value="test"${b.v==='test'?' selected':''}>Needs testing</option><option value="truth"${b.v==='truth'?' selected':''}>Fundamental truth</option><option value="discard"${b.v==='discard'?' selected':''}>Discard (habit)</option></select></div>
     <div><span class="hint">Evidence type</span><select data-k="beliefs.${i}.ev" data-re="1">${EVID.map(([k,l])=>`<option value="${k}"${b.ev===k?' selected':''}>${l}</option>`).join('')}</select></div>
@@ -316,14 +423,14 @@ function renderChrome(){
   const s=S();$('#new').textContent=t('new');$('#del').textContent=t('del');$('#bk').textContent=t('bk');$('#rs').textContent=t('rs');$('#mode').textContent=s.quick?t('full'):t('quick');
   $('#sel').innerHTML=Object.entries(DB.items).sort((a,b)=>b[1].updated-a[1].updated).map(([id,p])=>`<option value="${id}"${id===DB.cur?' selected':''}>${esc((p.title||'Untitled problem').slice(0,40))}</option>`).join('');
 }
-function renderSide(){
+function renderSide0(){
   const s=S(),st=stats(s);
   $('#side').innerHTML=s.quick?'':STEPS.map((_,i)=>`<button data-go="${i}" class="${i===s.step?'on':''}"><span class="n">${i+1}</span>${t('steps')[i]}</button>`).join('')+
   `<div class="meter"><b>${t('str')}</b><div class="bar"><i style="width:${st.pct||0}%"></i></div>
    ${st.pct===null?'—':`${st.pct}%<br><span class="hint">${st.proven} proven · ${st.unproven} unproven · ${st.test} to test · ${st.drop} dropped</span>`}</div>`;
   renderChrome();
 }
-function render(){
+function render0(){
   const s=S();
   if(s.quick){
     if(!s.beliefs.length)s.beliefs.push(newBelief());
@@ -340,6 +447,8 @@ function render(){
    ${s.step>0?`<button data-go="${s.step-1}">${t('back')}</button>`:'<span></span>'}${last?'':`<button class="pri" data-go="${s.step+1}">${t('next')}</button>`}</div>`;
   renderSide();
 }
+function renderSide(){renderSide0();applyLang($('#side'));applyLang(document.querySelector('header'))}
+function render(){render0();applyLang($('#main'));applyLang(document.querySelector('footer'))}
 const touch=()=>{S().updated=Date.now();save()};
 
 /* ---------- events ---------- */
@@ -353,7 +462,7 @@ document.addEventListener('input',e=>{
   let v=e.target.value;if(e.target.type==='range')v=+v;
   setPath(S(),k,v);touch();
   if(e.target.type==='range')e.target.nextElementSibling.textContent=(v||(e.target.dataset.pct?0:'?'));
-  if(k==='title'){const o=$('#sel').selectedOptions[0];if(o)o.textContent=(v||'Untitled problem').slice(0,40)}
+  if(k==='title'){const o=$('#sel').selectedOptions[0];if(o)o.textContent=(v||tr('Untitled problem')).slice(0,40)}
   if(k.startsWith('beliefs.'))renderSide();
 });
 document.addEventListener('change',e=>{if(e.target.dataset.re)render()});
@@ -362,8 +471,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const s=S(),d=b.dataset;
   if(d.go!==undefined){s.step=+d.go;touch();render();scrollTo(0,0)}
   else if(d.add){s[d.add].push(DEFAULTS[d.add]());touch();render();focusLast('main textarea, main input[type=text]')}
-  else if(d.chip!==undefined){s.beliefs.push(newBelief(d.chip+' '));touch();render();focusLast('main textarea')}
-  else if(d.tpl){TEMPLATES[d.tpl].forEach(x=>s.beliefs.push(newBelief(x)));touch();render()}
+  else if(d.chip!==undefined){s.beliefs.push(newBelief(zhOf(d.chip)+' '));touch();render();focusLast('main textarea')}
+  else if(d.tpl){TEMPLATES[d.tpl].forEach(x=>s.beliefs.push(newBelief(zhOf(x))));touch();render()}
   else if(d.addkid){getPath(s,d.addkid).push({t:'',kids:[]});touch();render();focusLast('main input[type=text]')}
   else if(d.delp){const[p,i]=d.delp.split('|');getPath(s,p).splice(+i,1);touch();render()}
   else if(d.del){const[a,i]=d.del.split(':');s[a].splice(+i,1);touch();render()}
@@ -383,23 +492,23 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 $('#sel').onchange=e=>{DB.cur=e.target.value;save();render()};
 $('#new').onclick=()=>{create();render()};
 $('#del').onclick=()=>{
-  if(!confirm('Delete this problem permanently?'))return;
+  if(!confirm(tr('Delete this problem permanently?')))return;
   delete DB.items[DB.cur];const ids=Object.keys(DB.items);
   if(ids.length)DB.cur=ids[0];else create();
   save();render()};
 $('#mode').onclick=()=>{const s=S();s.quick=!s.quick;if(!s.beliefs.length)s.beliefs.push(newBelief());touch();render()};
-$('#lang').onclick=()=>{DB.lang=DB.lang==='zh'?'en':'zh';save();render()};
+$('#lang').onclick=()=>{DB.lang=DB.lang==='zh'?'en':'zh';document.documentElement.lang=DB.lang==='zh'?'zh-Hant':'en';save();render()};
 $('#bk').onclick=()=>download('first-principles-backup.json',JSON.stringify(DB,null,2),'application/json');
 $('#rs').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(x=>{try{const d=JSON.parse(x);if(!d.items)throw 0;
-    if(!confirm('Merge the backup into your current problems?'))return;
+    if(!confirm(tr('Merge the backup into your current problems?')))return;
     Object.entries(d.items).forEach(([id,p])=>{DB.items[DB.items[id]?uid():id]={...blank(),...p}});save();render()}
-    catch(err){alert('That file is not a valid backup.')}});
+    catch(err){alert(tr('That file is not a valid backup.'))}});
   e.target.value=''};
 
-load();render();
+load();document.documentElement.lang=DB.lang==='zh'?'zh-Hant':'en';render();
 </script>
 </body>
 </html>
