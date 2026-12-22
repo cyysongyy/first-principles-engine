@@ -66,11 +66,60 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px}
 @media(max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static;display:flex;gap:6px;overflow-x:auto}nav button{width:auto;white-space:nowrap;margin:0}nav .meter{display:none}.grid2,.grid3{grid-template-columns:1fr}.row select{width:110px}}
+
+/* ---------- visual polish ---------- */
+:root{--page1:#d3e6ff;--page2:#eaf3ff;--page3:#f8fbff;--hdr:rgba(255,255,255,.74);--shadow:0 6px 18px rgba(31,94,255,.10);--warmbg:#fff8e8;--accgrad:linear-gradient(135deg,#2f6bff,#1646d6)}
+@media (prefers-color-scheme:dark){:root{--page1:#0f1a33;--page2:#12141c;--page3:#14130f;--hdr:rgba(30,29,24,.78);--shadow:0 6px 18px rgba(0,0,0,.4);--warmbg:#2a2412}body::after{opacity:.12}}
+body{background:linear-gradient(180deg,var(--page1) 0,var(--page2) 380px,var(--page3) 100%) fixed;min-height:100vh}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;z-index:0;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3Cpath d='M0 120C300 40 600 200 900 110S1300 60 1440 100V200H0Z' fill='%23bfdbfe' fill-opacity='.55'/%3E%3Cpath d='M0 150C400 90 700 210 1000 140S1350 110 1440 150V200H0Z' fill='%2393c5fd' fill-opacity='.35'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.wrap,footer{position:relative;z-index:1}
+header{background:var(--hdr);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(147,197,253,.5);padding:10px 24px;gap:10px}
+.logo{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo svg{width:48px;height:48px;flex:none}
+.logo h1{margin:0;font-size:27px;letter-spacing:-.3px;line-height:1.1}
+.logo small{display:block;font:italic 15px "Segoe Script","Brush Script MT","Comic Sans MS",cursive;opacity:.8}
+header>button,header>select{border-radius:999px;box-shadow:var(--shadow);padding:9px 16px;font-size:15px}
+#lang{background:var(--accgrad);color:#fff;border-color:transparent}
+.wrap{grid-template-columns:290px 1fr;gap:26px;max-width:1180px}
+nav button{border-radius:14px;box-shadow:var(--shadow);border:1px solid transparent;padding:11px 14px;font-size:17px}
+nav button .ic{width:22px;height:22px;flex:none;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:linear-gradient(90deg,var(--accsoft),var(--card));border-color:var(--acc);font-weight:700;box-shadow:inset 4px 0 0 var(--acc),var(--shadow)}
+nav button.on::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--acc)}
+.meter{border-radius:16px;box-shadow:var(--shadow);padding:14px 16px}
+.mh{display:flex;justify-content:space-between;align-items:baseline}
+.mh .pc{font-weight:700;font-size:18px}
+.bar{height:12px;border-radius:8px}
+.bar i{background:linear-gradient(90deg,#4cc66b,#22a455)}
+main{position:relative;border-radius:22px;box-shadow:var(--shadow);padding:28px 30px 24px;overflow:hidden}
+main h2{display:flex;align-items:center;gap:14px;font-size:30px;margin-bottom:12px}
+.badge{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--accgrad);color:#fff;font-size:24px;flex:none;box-shadow:0 4px 10px rgba(31,94,255,.35)}
+.deco{position:absolute;top:14px;right:18px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.deco b{font:italic 700 21px "Segoe Script","Brush Script MT","Comic Sans MS",cursive;color:var(--acc);border-bottom:3px solid #f5b301;padding-bottom:4px;transform:rotate(-3deg)}
+.deco svg{width:84px;height:84px;opacity:.9}
+.lead{border-left:5px solid #f5b301;padding-left:14px}
+.lead b{color:var(--acc)}
+input[type=text],input[type=number],textarea,select{border-radius:12px}
+button{border-radius:12px}
+.chip{box-shadow:var(--shadow);padding:6px 16px;color:#1c1b19}
+.chip[data-tpl]::before{margin-right:6px}
+.chip[data-tpl=School]{background:#dbeafe}.chip[data-tpl=School]::before{content:"🎓"}
+.chip[data-tpl=Business]{background:#dcfce7}.chip[data-tpl=Business]::before{content:"💼"}
+.chip[data-tpl=Personal]{background:#ffedd5}.chip[data-tpl=Personal]::before{content:"👤"}
+.chip[data-tpl=Technical]{background:#ede9fe}.chip[data-tpl=Technical]::before{content:"⚙️"}
+.chip:not([data-tpl]){background:var(--accsoft);color:var(--ink)}
+.card{background:var(--warmbg);border-radius:14px;box-shadow:var(--shadow)}
+.card.truth{background:var(--okbg)}
+button.pri{background:var(--accgrad);border-radius:14px;padding:12px 28px;font-size:18px;box-shadow:0 6px 14px rgba(31,94,255,.35)}
+.nav2 button:not(.pri){border-radius:14px;padding:12px 24px;box-shadow:var(--shadow)}
+@media(max-width:760px){.deco{display:none}.logo h1{font-size:20px}.logo svg{width:36px;height:36px}.logo small{display:none}.wrap{grid-template-columns:1fr}main{padding:20px 16px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>First Principles <span>Engine</span></h1>
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6a18 18 0 0 0-10 33c2 1.5 3 3.5 3 6v2h14v-2c0-2.5 1-4.5 3-6A18 18 0 0 0 32 6z" fill="#ffd54a" stroke="#f5a800" stroke-width="2"/><rect x="25" y="49" width="14" height="5" rx="2" fill="#6b7a99"/><rect x="27" y="55" width="10" height="4" rx="2" fill="#4b5a78"/><path d="M26 22c1-4 4-6 7-6" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M10 12l-4-3M54 12l4-3M6 28H1M58 28h5" stroke="#f5a800" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div><h1>First Principles <span>Engine</span></h1><small>Go deeper. Find the truth.</small></div>
+  </div>
   <select id="sel" aria-label="Problem"></select>
   <button id="new"></button><button id="mode"></button><button id="lang">中/EN</button>
   <button id="bk"></button><button id="rs"></button><button id="del" class="x"></button>
@@ -90,7 +139,7 @@ const t=k=>TX[DB.lang||'en'][k];
 
 /* ---------- i18n: full-page translation layer ---------- */
 const ZH={
-'Untitled problem':'未命名問題',
+'Untitled problem':'未命名問題','Go deeper. Find the truth.':'往深處想，找到真相。',
 'This tool structures your thinking; it does not know the answer. Everything stays in this browser.':'這個工具協助你整理思考，它並不知道答案。所有資料都只存在這個瀏覽器裡。',
 'A badly framed problem gets a brilliant answer to the wrong question. Be concrete and measurable.':'問題定義得不好，再漂亮的答案也解錯了題。請寫得具體、可衡量。',
 'The problem, in one or two sentences':'用一兩句話寫下問題',
@@ -418,6 +467,22 @@ function toMD(s){
   return L.join('\n');
 }
 
+/* ---------- decoration: step icons, captions ---------- */
+const IC=['<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v18M3 8h18" opacity=".5"/>',
+ '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
+ '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/>',
+ '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
+ '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/>',
+ '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+ '<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l4 8M17 7.5l-4 8M7.5 6h9"/>',
+ '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'];
+const ico=i=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>`;
+const CAP=[['What is the real problem?','真正的問題是什麼？'],['What do you assume?','你在假設什麼？'],['What is truly true?','什麼才是真的？'],
+ ['Build from the ground up','從地基重新蓋起'],['Weigh the options','衡量每個選項'],['Test it small','小規模先測試'],['Learn, then loop','學習後再來一輪'],
+ ['See the big picture','看見全貌'],['Decide with clarity','清楚地做決定']];
+const TARGET='<svg viewBox="0 0 64 64" fill="none" stroke="#7fb2ff" stroke-width="3" aria-hidden="true"><circle cx="30" cy="34" r="22"/><circle cx="30" cy="34" r="14"/><circle cx="30" cy="34" r="6" fill="#bcd7ff"/><path d="M30 34L56 8M56 8l-1 9M56 8l-9 1" stroke="#2f6bff" stroke-width="3" stroke-linecap="round"/></svg>';
+
 /* ---------- rendering ---------- */
 function renderChrome(){
   const s=S();$('#new').textContent=t('new');$('#del').textContent=t('del');$('#bk').textContent=t('bk');$('#rs').textContent=t('rs');$('#mode').textContent=s.quick?t('full'):t('quick');
@@ -425,9 +490,9 @@ function renderChrome(){
 }
 function renderSide0(){
   const s=S(),st=stats(s);
-  $('#side').innerHTML=s.quick?'':STEPS.map((_,i)=>`<button data-go="${i}" class="${i===s.step?'on':''}"><span class="n">${i+1}</span>${t('steps')[i]}</button>`).join('')+
-  `<div class="meter"><b>${t('str')}</b><div class="bar"><i style="width:${st.pct||0}%"></i></div>
-   ${st.pct===null?'—':`${st.pct}%<br><span class="hint">${st.proven} proven · ${st.unproven} unproven · ${st.test} to test · ${st.drop} dropped</span>`}</div>`;
+  $('#side').innerHTML=s.quick?'':STEPS.map((_,i)=>`<button data-go="${i}" class="${i===s.step?'on':''}"><span class="n">${i+1}</span>${ico(i)}${t('steps')[i]}</button>`).join('')+
+  `<div class="meter"><div class="mh"><b>${t('str')}</b><span class="pc">${st.pct===null?'—':st.pct+'%'}</span></div><div class="bar"><i style="width:${st.pct||0}%"></i></div>
+   ${st.pct===null?'':`<span class="hint">${st.proven} proven · ${st.unproven} unproven · ${st.test} to test · ${st.drop} dropped</span>`}</div>`;
   renderChrome();
 }
 function render0(){
@@ -443,7 +508,7 @@ function render0(){
     renderSide();return;
   }
   const last=s.step===STEPS.length-1;
-  $('#main').innerHTML=`<h2>${s.step+1} · ${t('steps')[s.step]}</h2>`+STEPS[s.step](s)+`<div class="nav2">
+  $('#main').innerHTML=`<div class="deco"><b>${CAP[s.step][DB.lang==='zh'?1:0]}</b>${TARGET}</div><h2><span class="badge">${s.step+1}</span>${t('steps')[s.step]}</h2>`+STEPS[s.step](s)+`<div class="nav2">
    ${s.step>0?`<button data-go="${s.step-1}">${t('back')}</button>`:'<span></span>'}${last?'':`<button class="pri" data-go="${s.step+1}">${t('next')}</button>`}</div>`;
   renderSide();
 }
