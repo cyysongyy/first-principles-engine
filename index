@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Principles Engine</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b19;--mute:#6b675f;--line:#e2dfd6;--acc:#1f5eff;--accsoft:#e6edff;--ok:#157a4a;--okbg:#e3f4ea;--warn:#a66300;--warnbg:#fff1d6;--bad:#b3261e;--badbg:#fbe4e2}
+@media (prefers-color-scheme:dark){:root{--bg:#14130f;--card:#1e1d18;--ink:#efece4;--mute:#a09b8f;--line:#33312a;--acc:#7da2ff;--accsoft:#222c47;--ok:#6fd49f;--okbg:#17301f;--warn:#f0b455;--warnbg:#382b10;--bad:#ff8f86;--badbg:#3a1a17}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0 auto 0 0}
+header h1 span{color:var(--acc)}
+select,input,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.ghost{border-style:dashed}
+button.x{padding:4px 9px;color:var(--mute);font-size:13px}
+header select{width:auto;max-width:200px}
+header button{padding:6px 11px;font-size:14px}
+.wrap{display:grid;grid-template-columns:250px 1fr;gap:20px;max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+nav{position:sticky;top:70px;align-self:start}
+nav button{display:flex;gap:10px;width:100%;text-align:left;margin-bottom:6px;align-items:center}
+nav button .n{width:24px;height:24px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;flex:none}
+nav button.on{border-color:var(--acc);background:var(--accsoft)}
+nav button.on .n{background:var(--acc);color:#fff}
+.meter{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+main{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+main h2{margin:0 0 4px;font-size:22px}
+.lead{color:var(--mute);margin:0 0 18px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+.hint{font-weight:400;color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.row>*:first-child{flex:1}
+.row select{width:130px;flex:none}
+.card{border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:12px;margin:10px 0;background:var(--bg)}
+.card.truth{border-left-color:var(--ok)}.card.discard{border-left-color:var(--bad);opacity:.7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;align-items:center}
+.chip{border-radius:99px;padding:4px 12px;font-size:13px;background:var(--accsoft);border-color:transparent}
+.lens{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px}
+.lens b{display:block;color:var(--acc)}
+.lenses{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.sl{display:grid;grid-template-columns:130px 1fr 28px;gap:8px;align-items:center;font-size:14px}
+.rank{display:flex;align-items:center;gap:12px}
+.rank .sc{font-size:26px;font-weight:700;color:var(--acc);min-width:56px;text-align:center}
+.nav2{display:flex;justify-content:space-between;margin-top:26px;gap:8px}
+.node{margin-bottom:4px}.kids{margin-left:22px;border-left:2px solid var(--line);padding-left:10px}
+.hist{display:flex;gap:10px;align-items:flex-end;height:90px;margin:24px 0 8px}
+.hist div{flex:1;max-width:60px;background:var(--ok);border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.hist span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;max-height:420px;overflow:auto}
+.note{padding:10px 12px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:14px;margin-top:8px}
+.good{padding:10px 12px;border-radius:8px;background:var(--okbg);color:var(--ok);font-size:14px;margin-top:8px}
+.chartrow{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.legend{list-style:none;margin:0;padding:0;font-size:14px}
+.legend li{display:flex;gap:8px;align-items:center;margin:4px 0}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static;display:flex;gap:6px;overflow-x:auto}nav button{width:auto;white-space:nowrap;margin:0}nav .meter{display:none}.grid2,.grid3{grid-template-columns:1fr}.row select{width:110px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>First Principles <span>Engine</span></h1>
+  <select id="sel" aria-label="Problem"></select>
+  <button id="new"></button><button id="mode"></button><button id="lang">中/EN</button>
+  <button id="bk"></button><button id="rs"></button><button id="del" class="x"></button>
+  <input type="file" id="file" accept="application/json" hidden>
+</header>
+<div class="wrap"><nav id="side"></nav><main id="main"></main></div>
+<footer>This tool structures your thinking; it does not know the answer. Everything stays in this browser.</footer>
+
+<script>
+const $=q=>document.querySelector(q);
+/* ---------- i18n (UI chrome + step titles) ---------- */
+const TX={en:{new:'+ New problem',del:'Delete',quick:'Quick mode',full:'Full mode',bk:'Backup',rs:'Restore',back:'← Back',next:'Next →',str:'Foundation strength',
+  steps:['Frame','Assumptions','Truths','Rebuild','Compare','Test','Loop','Map','Decide']},
+ zh:{new:'+ 新問題',del:'刪除',quick:'快速模式',full:'完整模式',bk:'備份',rs:'還原',back:'← 上一步',next:'下一步 →',str:'地基強度',
+  steps:['定義問題','檢視假設','基礎事實','重新建構','比較方案','實驗設計','回饋迴圈','圖形總覽','決策紀錄']}};
+const t=k=>TX[DB.lang||'en'][k];
+
+/* ---------- storage ---------- */
+let DB;
+const blank=()=>({title:'',outcome:'',kind:'',frames:['','',''],whys:['','',''],constraints:[],beliefs:[],truths:[],parts:[],options:[],
+  bias:{premortem:'',steelman:'',change:''},exp:{assumption:'',test:'',metric:'',kill:'',when:'',result:'pending',rnote:'',applied:false},
+  loops:1,history:[],quick:false,step:0,updated:Date.now()});
+const uid=()=>Math.random().toString(36).slice(2,9);
+function load(){
+  try{DB=JSON.parse(localStorage.getItem('fpe2'))}catch(e){}
+  if(!DB||!DB.items||!DB.items[DB.cur]){DB={cur:null,lang:'en',items:{}};create()}
+}
+function save(){try{localStorage.setItem('fpe2',JSON.stringify(DB))}catch(e){}}
+function create(){const id=uid();DB.items[id]=blank();DB.cur=id;save()}
+const S=()=>DB.items[DB.cur];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getPath=(o,p)=>p.split('.').reduce((a,k)=>a[k],o);
+function setPath(o,p,v){const k=p.split('.'),last=k.pop();let t=o;for(const x of k)t=t[x];t[last]=v}
+
+/* ---------- model ---------- */
+const SOURCES=['Convention','Analogy','Authority','Fear / emotion','My own data','Physics / logic'];
+const EVID=[['none','No evidence yet'],['measured','Measured data'],['law','Law / logic'],['rule','Contract / rule'],['observed','Direct observation']];
+const CRIT=[['impact','Impact if it works',3],['cheap','Low cost',2],['fast','Speed',2],['rev','Reversible',1],['safe','Low risk',2]];
+const SHORT=['Impact','Cost','Speed','Reversible','Safety'];
+const wsum=CRIT.reduce((a,c)=>a+c[2],0);
+const val=x=>x?x:3;                       // 0 = unknown, treated as neutral
+const score=o=>Math.round(CRIT.reduce((a,[k,,w])=>a+(val(o.s[k])-1)/4*w,0)/wsum*100);
+const unknowns=o=>CRIT.filter(([k])=>!o.s[k]).length;
+const ev=o=>(+o.value||0)*(+o.prob||0)/100-(+o.cost||0);
+const isProven=b=>b.v==='truth'&&b.ev!=='none'&&b.note.trim();
+function stats(s){
+  const b=s.beliefs,proven=b.filter(isProven),unproven=b.filter(x=>x.v==='truth'&&!isProven(x)).length,
+  test=b.filter(x=>x.v==='test').length,drop=b.filter(x=>x.v==='discard').length,live=proven.length+unproven+test;
+  const w=proven.reduce((a,x)=>a+x.conf/100,0);
+  return{proven:proven.length,unproven,test,drop,pct:live?Math.round(w/live*100):null};
+}
+const provenTruths=s=>s.beliefs.filter(isProven).map(x=>x.text);
+const ranked=s=>s.options.map((o,i)=>({o,i,sc:score(o)})).sort((a,b)=>b.sc-a.sc);
+
+const LENSES=[['Zero-base','Starting from scratch with only proven truths, what would I build?'],['Inversion','What would guarantee failure? Do the opposite.'],
+ ['Delete a constraint','Pick a belief marked "to test" and pretend it is false.'],['Physical limit','What is the theoretical best? Why is today far from it?'],
+ ['Cross-domain','Who solved a structurally identical problem elsewhere?'],['10x not 10%','What would a 10x solution have to ignore?']];
+const TRIGGERS=['We have always...','Everyone knows...','We can\'t, because...','It has to be...','The expert / boss said...','It\'s too expensive / hard to...'];
+const TEMPLATES={School:['Students need homework to learn','A class period must be 40 minutes','Test scores measure learning','Parents expect more homework'],
+ Business:['Customers want more features','We must match competitor prices','Growth requires more headcount'],
+ Personal:['I do not have enough time','I need motivation before I can start','Others expect me to do it this way'],
+ Technical:['We must rewrite from scratch','This has to run in real time','The current stack is the limit']};
+
+function tree(nodes,path){return nodes.map((n,i)=>{const p=`${path}.${i}`;
+  return `<div class="node"><div class="row"><input type="text" data-k="${p}.t" value="${esc(n.t)}" placeholder="Component"><button class="x" data-addkid="${p}.kids">+ split</button><button class="x" data-delp="${path}|${i}">✕</button></div>${n.kids.length?`<div class="kids">${tree(n.kids,p+'.kids')}</div>`:''}</div>`}).join('')}
+const flat=(nodes,d=0)=>nodes.flatMap(n=>[`${'  '.repeat(d)}- ${n.t}`,...flat(n.kids,d+1)]);
+const countNodes=a=>a.reduce((n,x)=>n+1+countNodes(x.kids),0);
+
+/* ---------- charts (SVG) ---------- */
+function flowmap(s){
+  const st=stats(s),top=ranked(s)[0],nT=st.proven+s.truths.filter(x=>x.trim()).length;
+  const nodes=[['Problem',(s.title||'—').slice(0,22),'var(--acc)'],['Truths',nT+' proven','var(--ok)'],
+    ['Components',countNodes(s.parts)+' parts','#8a5cf6'],['Options',top?s.options.length+' · best '+top.sc:'none','var(--warn)'],
+    ['Experiment',(s.exp.test||'—').slice(0,22),'var(--bad)'],['Loop '+s.loops,s.exp.result,'var(--ok)']];
+  const w=150,g=28,h=70,W=nodes.length*(w+g);
+  const items=nodes.map((n,i)=>{const x=i*(w+g)+4;
+    return `<rect x="${x}" y="10" width="${w}" height="${h}" rx="10" fill="var(--card)" stroke="${n[2]}" stroke-width="2"/>
+    <text x="${x+w/2}" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="${n[2]}">${esc(n[0])}</text>
+    <text x="${x+w/2}" y="58" text-anchor="middle" font-size="11" fill="currentColor">${esc(n[1])}</text>
+    ${i<nodes.length-1?`<path d="M${x+w} ${10+h/2} h${g-6}" stroke="var(--mute)" stroke-width="2" marker-end="url(#ar)"/>`:''}`}).join('');
+  return `<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${h+20}" width="${W}" height="${h+20}" role="img" aria-label="Problem map">
+   <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--mute)"/></marker></defs>${items}</svg></div>`;
+}
+function donut(s){
+  const st=stats(s),parts=[['Proven truth',st.proven,'var(--ok)'],['Unproven',st.unproven,'#d9a400'],['To test',st.test,'var(--acc)'],['Discarded',st.drop,'var(--bad)']];
+  const tot=parts.reduce((a,p)=>a+p[1],0);
+  if(!tot)return '<p class="hint">Add beliefs in step 2 to see this chart.</p>';
+  const R=42,C=2*Math.PI*R;let off=0;
+  const arcs=parts.filter(p=>p[1]).map(p=>{const len=p[1]/tot*C,
+    a=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${p[2]}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return a}).join('');
+  return `<div class="chartrow"><svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="Belief breakdown">${arcs}
+   <text x="60" y="60" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${st.pct??0}%</text>
+   <text x="60" y="74" text-anchor="middle" font-size="8" fill="currentColor">foundation</text></svg>
+   <ul class="legend">${parts.map(p=>`<li><i style="background:${p[2]}"></i>${p[0]} · ${p[1]}</li>`).join('')}</ul></div>`;
+}
+function radar(s){
+  const r=ranked(s).slice(0,3);
+  if(!r.length)return '<p class="hint">Add and score options in steps 4-5 to see this chart.</p>';
+  const cx=130,cy=120,R=80,n=CRIT.length,cols=['var(--acc)','var(--ok)','var(--warn)'];
+  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,d=R*v/5;return [cx+d*Math.cos(a),cy+d*Math.sin(a)]};
+  const grid=[1,2,3,4,5].map(l=>`<polygon points="${CRIT.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`).join('');
+  const axes=CRIT.map((_,i)=>{const [x,y]=pt(i,6),[ex,ey]=pt(i,5);
+    return `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="var(--line)"/><text x="${x}" y="${y+3}" text-anchor="middle" font-size="10" fill="currentColor">${SHORT[i]}</text>`}).join('');
+  const polys=r.map((x,k)=>`<polygon points="${CRIT.map(([key],i)=>pt(i,val(x.o.s[key])).join(',')).join(' ')}" fill="${cols[k]}" fill-opacity=".18" stroke="${cols[k]}" stroke-width="2"/>`).join('');
+  return `<div class="chartrow"><svg viewBox="0 0 260 240" width="300" height="260" role="img" aria-label="Option radar">${grid}${axes}${polys}</svg>
+   <ul class="legend">${r.map((x,k)=>`<li><i style="background:${cols[k]}"></i>${esc((x.o.text||'option').slice(0,36))} · ${x.sc}</li>`).join('')}</ul></div>`;
+}
+
+/* ---------- steps ---------- */
+const STEPS=[
+ s=>`<p class="lead">A badly framed problem gets a brilliant answer to the wrong question. Be concrete and measurable.</p>
+  <label>The problem, in one or two sentences</label>
+  <textarea data-k="title" placeholder="e.g. Students forget what they learn within a week">${esc(s.title)}</textarea>
+  <label>Is this a goal, or a solution in disguise?</label>
+  <select data-k="kind" data-re="1"><option value="">Choose...</option><option value="goal"${s.kind==='goal'?' selected':''}>A goal (an outcome I want)</option><option value="solution"${s.kind==='solution'?' selected':''}>A solution / method I have already chosen</option></select>
+  ${s.kind==='solution'?'<div class="note">Strip the method away: what outcome is it a means to? Rewrite the problem as that outcome.</div>':''}
+  <label>Three alternative framings <span class="hint">same situation, different problem statements</span></label>
+  ${s.frames.map((w,i)=>`<div class="row"><input type="text" data-k="frames.${i}" value="${esc(w)}" placeholder="Reframe ${i+1}: what if the real problem is...?"></div>`).join('')}
+  <label>What does "solved" look like? <span class="hint">a number, a date, or an observable result</span></label>
+  <input type="text" data-k="outcome" value="${esc(s.outcome)}" placeholder="e.g. 80% recall after 4 weeks, by June">
+  <label>Dig to the root goal <span class="hint">ask "why does this matter?" until the answer stops changing</span></label>
+  ${s.whys.map((w,i)=>`<div class="row"><input type="text" data-k="whys.${i}" value="${esc(w)}" placeholder="${['Why does it matter?','And why does that matter?','Underneath that, what do I really want?'][i]}"></div>`).join('')}
+  <label>Constraints <span class="hint">hard = cannot change; soft = habit or preference</span></label>
+  ${s.constraints.map((c,i)=>`<div class="row"><input type="text" data-k="constraints.${i}.text" value="${esc(c.text)}" placeholder="e.g. Budget under NT$50,000">
+   <select data-k="constraints.${i}.type"><option value="hard"${c.type==='hard'?' selected':''}>Hard</option><option value="soft"${c.type==='soft'?' selected':''}>Soft</option></select>
+   <button class="x" data-del="constraints:${i}">✕</button></div>`).join('')}
+  <button class="ghost" data-add="constraints">+ Add constraint</button>`,
+
+ s=>`<p class="lead">Most "facts" are inherited conventions. Write each belief you lean on, then judge it. <b>A truth needs an evidence type and a note; confidence weights it.</b></p>
+  <div class="chips">${TRIGGERS.map(x=>`<button class="chip" data-chip="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="chips"><span class="hint">Seed from template:</span>${Object.keys(TEMPLATES).map(k=>`<button class="chip" data-tpl="${k}">${k}</button>`).join('')}</div>
+  ${s.beliefs.map((b,i)=>`<div class="card ${b.v}">
+   <div class="row"><textarea data-k="beliefs.${i}.text" placeholder="State the belief..." style="min-height:48px">${esc(b.text)}</textarea><button class="x" data-del="beliefs:${i}">✕</button></div>
+   <div class="grid3">
+    <div><span class="hint">Source</span><select data-k="beliefs.${i}.src">${SOURCES.map(o=>`<option${o===b.src?' selected':''}>${o}</option>`).join('')}</select></div>
+    <div><span class="hint">Verdict</span><select data-k="beliefs.${i}.v" data-re="1">
+      <option value="test"${b.v==='test'?' selected':''}>Needs testing</option><option value="truth"${b.v==='truth'?' selected':''}>Fundamental truth</option><option value="discard"${b.v==='discard'?' selected':''}>Discard (habit)</option></select></div>
+    <div><span class="hint">Evidence type</span><select data-k="beliefs.${i}.ev" data-re="1">${EVID.map(([k,l])=>`<option value="${k}"${b.ev===k?' selected':''}>${l}</option>`).join('')}</select></div>
+   </div>
+   <span class="hint">Evidence detail, or "what would make this false?"</span>
+   <input type="text" data-k="beliefs.${i}.note" value="${esc(b.note)}" placeholder="The measurement, law, contract clause, observation..." data-re-blur="1">
+   ${b.v==='truth'?`<div class="sl" style="margin-top:6px"><span>Confidence</span><input type="range" min="0" max="100" step="5" data-k="beliefs.${i}.conf" data-pct="1" value="${b.conf}"><b>${b.conf}</b></div>`:''}
+   ${b.v==='truth'&&!isProven(b)?'<div class="note">Needs an evidence type and a note: until then it counts as unproven.</div>':''}
+  </div>`).join('')}
+  <button class="ghost" data-add="beliefs">+ Add belief</button>`,
+
+ s=>{const p=provenTruths(s);return `<p class="lead">The bedrock everything else must be built on: laws of nature, math and logic, hard resource limits, basic human needs.</p>
+  <label>Proven in step 2</label>
+  ${p.length?p.map(x=>`<div class="card truth" style="margin:6px 0">${esc(x)}</div>`).join(''):'<p class="hint">None yet. Mark beliefs as truths with evidence.</p>'}
+  <label>Add more fundamental truths <span class="hint">what is physically, logically or economically unavoidable here?</span></label>
+  ${s.truths.map((x,i)=>`<div class="row"><input type="text" data-k="truths.${i}" value="${esc(x)}"><button class="x" data-del="truths:${i}">✕</button></div>`).join('')}
+  <button class="ghost" data-add="truths">+ Add truth</button>`},
+
+ s=>`<p class="lead">Split the goal until every leaf is either verifiable or something you control. Then design options from the truths, not the old solution.</p>
+  <label>Components <span class="hint">use "+ split" to break any part down again</span></label>
+  ${tree(s.parts,'parts')}
+  <button class="ghost" data-addkid="parts">+ Add component</button>
+  <label>Thinking lenses</label>
+  <div class="lenses">${LENSES.map(l=>`<div class="lens"><b>${l[0]}</b>${l[1]}</div>`).join('')}</div>
+  <label>Candidate solutions <span class="hint">aim for at least 3, including one radical</span></label>
+  ${s.options.map((o,i)=>`<div class="row"><textarea data-k="options.${i}.text" style="min-height:48px" placeholder="Describe the option...">${esc(o.text)}</textarea><button class="x" data-del="options:${i}">✕</button></div>`).join('')}
+  <button class="ghost" data-add="options">+ Add option</button>`,
+
+ s=>{
+   if(!s.options.length)return `<p class="lead">Add options in step 4 first.</p>`;
+   const r=ranked(s);let flip='';
+   if(r.length>1){const [a,b]=r,m=a.sc-b.sc,fl=CRIT.filter(([k])=>score({s:{...b.o.s,[k]:5}})>a.sc).map(c=>c[1]);
+     flip=`<div class="${m<8?'note':'good'}">Lead margin: <b>${m}</b> points. ${fl.length?`If "${esc(b.o.text.slice(0,30))}" scored 5 on <b>${fl.join(' or ')}</b>, it would overtake the leader: check that score.`:'No single score change on the runner-up would flip the result.'}</div>`}
+   return `<p class="lead">Score 1-5 (5 = best); leave at "?" if you do not know, which counts as neutral and is flagged. Add real estimates for expected value.</p>
+   ${r.map((x,n)=>`<div class="card ${n===0?'truth':''}">
+    <div class="rank"><div class="sc">${x.sc}</div><div><b>${n===0?'★ ':''}${esc(x.o.text||'(untitled option)')}</b>${unknowns(x.o)?`<br><span class="hint">${unknowns(x.o)} unknown score(s)</span>`:''}</div></div>
+    ${CRIT.map(([k,lab])=>`<div class="sl"><span>${lab}</span><input type="range" min="0" max="5" step="1" data-k="options.${x.i}.s.${k}" data-re="1" value="${x.o.s[k]}"><b>${x.o.s[k]||'?'}</b></div>`).join('')}
+    <div class="grid3" style="margin-top:8px"><div><span class="hint">Benefit if it works</span><input type="number" data-k="options.${x.i}.value" data-re="1" value="${esc(x.o.value)}"></div>
+     <div><span class="hint">Cost</span><input type="number" data-k="options.${x.i}.cost" data-re="1" value="${esc(x.o.cost)}"></div>
+     <div><span class="hint">Success probability %</span><input type="number" min="0" max="100" data-k="options.${x.i}.prob" data-re="1" value="${esc(x.o.prob)}"></div></div>
+    ${x.o.value||x.o.cost||x.o.prob?`<div class="hint" style="margin-top:6px">Expected value = <b>${Math.round(ev(x.o)*100)/100}</b></div>`:''}
+   </div>`).join('')}${flip}`},
+
+ s=>{
+   const top=ranked(s)[0],tests=s.beliefs.filter(b=>b.v==='test'&&b.text.trim());
+   return `<p class="lead">Find the assumption that hurts most if wrong and test it small and fast. Then attack your own preferred option.</p>
+   ${top?`<div class="card truth"><span class="hint">Leading option</span><br><b>${esc(top.o.text)}</b></div>`:''}
+   <label>Riskiest assumption</label>
+   ${tests.length?`<div class="chips">${tests.map(b=>`<button class="chip" data-fill="exp.assumption" data-val="${esc(b.text)}">${esc(b.text.slice(0,50))}</button>`).join('')}</div>`:''}
+   <textarea data-k="exp.assumption" style="min-height:48px">${esc(s.exp.assumption)}</textarea>
+   <label>Smallest test that could prove it wrong</label>
+   <textarea data-k="exp.test" style="min-height:48px" placeholder="One class, one week, one prototype, one conversation...">${esc(s.exp.test)}</textarea>
+   <div class="grid3"><div><label>Success metric</label><input type="text" data-k="exp.metric" value="${esc(s.exp.metric)}"></div>
+   <div><label>Kill criterion</label><input type="text" data-k="exp.kill" value="${esc(s.exp.kill)}"></div>
+   <div><label>Review date</label><input type="text" data-k="exp.when" value="${esc(s.exp.when)}" placeholder="2027-01-15"></div></div>
+   <label>Premortem <span class="hint">it is a year later and this failed: why?</span></label>
+   <textarea data-k="bias.premortem" style="min-height:48px">${esc(s.bias.premortem)}</textarea>
+   <label>Steelman the runner-up <span class="hint">the strongest honest case for the option you did not pick</span></label>
+   <textarea data-k="bias.steelman" style="min-height:48px">${esc(s.bias.steelman)}</textarea>
+   <label>What evidence would change my mind?</label>
+   <input type="text" data-k="bias.change" value="${esc(s.bias.change)}">`},
+
+ s=>{const st=stats(s),hist=[...s.history,{loop:s.loops,pct:st.pct||0}];
+   return `<p class="lead">Run the experiment, record what happened, and feed it back. Confirmed beliefs become truths; refuted ones are discarded. Then loop again from the assumptions.</p>
+   <div class="card"><span class="hint">Loop ${s.loops} · tested assumption</span><br><b>${esc(s.exp.assumption||'(none chosen in step 6)')}</b></div>
+   <label>Result</label>
+   <select data-k="exp.result" data-re="1">${[['pending','Not run yet'],['confirmed','Confirmed'],['refuted','Refuted'],['inconclusive','Inconclusive']].map(([k,l])=>`<option value="${k}"${s.exp.result===k?' selected':''}>${l}</option>`).join('')}</select>
+   <label>What actually happened? <span class="hint">numbers beat impressions</span></label>
+   <textarea data-k="exp.rnote" style="min-height:48px">${esc(s.exp.rnote)}</textarea>
+   <div class="nav2" style="justify-content:flex-start;margin-top:12px">
+    <button data-apply="1" ${['confirmed','refuted'].includes(s.exp.result)&&s.exp.assumption?'':'disabled'}>Apply result to beliefs</button>
+    <button class="pri" data-next="1">Start loop ${s.loops+1} →</button></div>
+   ${s.exp.applied?'<div class="good">Applied: your belief list has been updated.</div>':''}
+   <label>Foundation strength by loop</label>
+   <div class="hist">${hist.map(h=>`<div style="height:${Math.max(h.pct,2)}%"><span>${h.pct}%</span></div>`).join('')}</div>
+   <div class="hint">${hist.map(h=>'Loop '+h.loop).join(' · ')}</div>`},
+
+ s=>`<p class="lead">See the whole problem at a glance. The charts update as you fill in the earlier steps.</p>
+  <label>Problem map</label>${flowmap(s)}
+  <label>Belief breakdown</label>${donut(s)}
+  <label>Option comparison</label>${radar(s)}`,
+
+ s=>`<p class="lead">Your reasoning, captured so you or others can audit it later.</p>
+  <pre>${esc(toMD(s))}</pre>
+  <div class="nav2" style="justify-content:flex-start"><button class="pri" id="copy">Copy Markdown</button><button id="dl">Download .md</button></div>`
+];
+
+function toMD(s){
+  const st=stats(s),r=ranked(s);
+  const L=[`# ${s.title||'Untitled problem'}`,'',`**Type:** ${s.kind||'unclassified'} · **Loop:** ${s.loops}`,`**Solved looks like:** ${s.outcome||'-'}`,''];
+  const fr=s.frames.filter(x=>x.trim());if(fr.length)L.push('## Alternative framings',...fr.map(x=>'- '+x),'');
+  const w=s.whys.filter(x=>x.trim());if(w.length)L.push('## Root goal',...w.map((x,i)=>`${i+1}. ${x}`),'');
+  if(s.constraints.length)L.push('## Constraints',...s.constraints.map(c=>`- [${c.type}] ${c.text}`),'');
+  L.push('## Assumptions audit',`Foundation strength: ${st.pct===null?'n/a':st.pct+'%'} (${st.proven} proven, ${st.unproven} unproven, ${st.test} to test, ${st.drop} discarded)`,'');
+  s.beliefs.forEach(b=>L.push(`- (${b.v}${b.v==='truth'?`, ${isProven(b)?'conf '+b.conf+'%':'unproven'}`:''}) ${b.text} [${b.src}${b.ev!=='none'?'; '+b.ev:''}]${b.note?' - '+b.note:''}`));
+  const T=[...provenTruths(s),...s.truths.filter(x=>x.trim())];
+  L.push('','## Fundamental truths',...(T.length?T.map(x=>'- '+x):['-']));
+  if(s.parts.length)L.push('','## Components',...flat(s.parts));
+  if(r.length)L.push('','## Options (score 0-100)',...r.map((x,i)=>`${i+1}. [${x.sc}${x.o.value||x.o.cost||x.o.prob?`, EV ${Math.round(ev(x.o)*100)/100}`:''}${unknowns(x.o)?`, ${unknowns(x.o)} unknown`:''}] ${x.o.text}`));
+  const e=s.exp,b=s.bias;
+  L.push('','## Experiment',`- Assumption: ${e.assumption||'-'}`,`- Test: ${e.test||'-'}`,`- Success: ${e.metric||'-'}`,`- Kill criterion: ${e.kill||'-'}`,`- Review: ${e.when||'-'}`,`- Result: ${e.result}${e.rnote?' - '+e.rnote:''}`,
+   '','## Bias checks',`- Premortem: ${b.premortem||'-'}`,`- Steelman of runner-up: ${b.steelman||'-'}`,`- Would change my mind: ${b.change||'-'}`);
+  return L.join('\n');
+}
+
+/* ---------- rendering ---------- */
+function renderChrome(){
+  const s=S();$('#new').textContent=t('new');$('#del').textContent=t('del');$('#bk').textContent=t('bk');$('#rs').textContent=t('rs');$('#mode').textContent=s.quick?t('full'):t('quick');
+  $('#sel').innerHTML=Object.entries(DB.items).sort((a,b)=>b[1].updated-a[1].updated).map(([id,p])=>`<option value="${id}"${id===DB.cur?' selected':''}>${esc((p.title||'Untitled problem').slice(0,40))}</option>`).join('');
+}
+function renderSide(){
+  const s=S(),st=stats(s);
+  $('#side').innerHTML=s.quick?'':STEPS.map((_,i)=>`<button data-go="${i}" class="${i===s.step?'on':''}"><span class="n">${i+1}</span>${t('steps')[i]}</button>`).join('')+
+  `<div class="meter"><b>${t('str')}</b><div class="bar"><i style="width:${st.pct||0}%"></i></div>
+   ${st.pct===null?'—':`${st.pct}%<br><span class="hint">${st.proven} proven · ${st.unproven} unproven · ${st.test} to test · ${st.drop} dropped</span>`}</div>`;
+  renderChrome();
+}
+function render(){
+  const s=S();
+  if(s.quick){
+    if(!s.beliefs.length)s.beliefs.push(newBelief());
+    $('#main').innerHTML=`<h2>Quick mode</h2><p class="lead">Three questions. Switch to full mode when it deserves more.</p>
+     <label>1 · What am I trying to achieve?</label><textarea data-k="title">${esc(s.title)}</textarea>
+     <label>2 · What belief am I taking for granted, and what is the evidence?</label>
+     <textarea data-k="beliefs.0.text" style="min-height:48px">${esc(s.beliefs[0].text)}</textarea>
+     <input type="text" data-k="beliefs.0.note" value="${esc(s.beliefs[0].note)}" placeholder="Evidence, or 'none: it is just habit'" style="margin-top:6px">
+     <label>3 · What is the smallest test that could prove it wrong?</label><textarea data-k="exp.test" style="min-height:48px">${esc(s.exp.test)}</textarea>`;
+    renderSide();return;
+  }
+  const last=s.step===STEPS.length-1;
+  $('#main').innerHTML=`<h2>${s.step+1} · ${t('steps')[s.step]}</h2>`+STEPS[s.step](s)+`<div class="nav2">
+   ${s.step>0?`<button data-go="${s.step-1}">${t('back')}</button>`:'<span></span>'}${last?'':`<button class="pri" data-go="${s.step+1}">${t('next')}</button>`}</div>`;
+  renderSide();
+}
+const touch=()=>{S().updated=Date.now();save()};
+
+/* ---------- events ---------- */
+const newBelief=x=>({text:x||'',src:'Convention',v:'test',ev:'none',conf:60,note:''});
+const DEFAULTS={constraints:()=>({text:'',type:'hard'}),beliefs:newBelief,truths:()=>'',
+  options:()=>({text:'',value:'',cost:'',prob:'',s:{impact:0,cheap:0,fast:0,rev:0,safe:0}})};
+const focusLast=sel=>{const f=[...document.querySelectorAll(sel)].pop();if(f){f.focus();f.setSelectionRange&&f.type!=='number'&&f.setSelectionRange(f.value.length,f.value.length)}};
+
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  let v=e.target.value;if(e.target.type==='range')v=+v;
+  setPath(S(),k,v);touch();
+  if(e.target.type==='range')e.target.nextElementSibling.textContent=(v||(e.target.dataset.pct?0:'?'));
+  if(k==='title'){const o=$('#sel').selectedOptions[0];if(o)o.textContent=(v||'Untitled problem').slice(0,40)}
+  if(k.startsWith('beliefs.'))renderSide();
+});
+document.addEventListener('change',e=>{if(e.target.dataset.re)render()});
+document.addEventListener('focusout',e=>{if(e.target.dataset.reBlur)render()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const s=S(),d=b.dataset;
+  if(d.go!==undefined){s.step=+d.go;touch();render();scrollTo(0,0)}
+  else if(d.add){s[d.add].push(DEFAULTS[d.add]());touch();render();focusLast('main textarea, main input[type=text]')}
+  else if(d.chip!==undefined){s.beliefs.push(newBelief(d.chip+' '));touch();render();focusLast('main textarea')}
+  else if(d.tpl){TEMPLATES[d.tpl].forEach(x=>s.beliefs.push(newBelief(x)));touch();render()}
+  else if(d.addkid){getPath(s,d.addkid).push({t:'',kids:[]});touch();render();focusLast('main input[type=text]')}
+  else if(d.delp){const[p,i]=d.delp.split('|');getPath(s,p).splice(+i,1);touch();render()}
+  else if(d.del){const[a,i]=d.del.split(':');s[a].splice(+i,1);touch();render()}
+  else if(d.fill){setPath(s,d.fill,d.val);touch();render()}
+  else if(d.apply){
+    let bl=s.beliefs.find(x=>x.text===s.exp.assumption);if(!bl){bl=newBelief(s.exp.assumption);s.beliefs.push(bl)}
+    if(s.exp.result==='confirmed'){bl.v='truth';bl.ev='observed';bl.conf=80;bl.note=s.exp.rnote||'Confirmed by experiment'}
+    else{bl.v='discard';bl.note=s.exp.rnote||'Refuted by experiment'}
+    s.exp.applied=true;touch();render()}
+  else if(d.next){
+    s.history.push({loop:s.loops,pct:stats(s).pct||0});s.loops++;
+    s.exp={assumption:'',test:'',metric:'',kill:'',when:'',result:'pending',rnote:'',applied:false};s.step=1;touch();render();scrollTo(0,0)}
+  else if(b.id==='copy'){navigator.clipboard.writeText(toMD(s)).then(()=>{b.textContent='Copied ✓'},()=>{b.textContent='Select text manually'})}
+  else if(b.id==='dl'){download(((s.title||'problem').slice(0,30).replace(/\W+/g,'-')||'problem')+'.md',toMD(s),'text/markdown')}
+});
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('#sel').onchange=e=>{DB.cur=e.target.value;save();render()};
+$('#new').onclick=()=>{create();render()};
+$('#del').onclick=()=>{
+  if(!confirm('Delete this problem permanently?'))return;
+  delete DB.items[DB.cur];const ids=Object.keys(DB.items);
+  if(ids.length)DB.cur=ids[0];else create();
+  save();render()};
+$('#mode').onclick=()=>{const s=S();s.quick=!s.quick;if(!s.beliefs.length)s.beliefs.push(newBelief());touch();render()};
+$('#lang').onclick=()=>{DB.lang=DB.lang==='zh'?'en':'zh';save();render()};
+$('#bk').onclick=()=>download('first-principles-backup.json',JSON.stringify(DB,null,2),'application/json');
+$('#rs').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(x=>{try{const d=JSON.parse(x);if(!d.items)throw 0;
+    if(!confirm('Merge the backup into your current problems?'))return;
+    Object.entries(d.items).forEach(([id,p])=>{DB.items[DB.items[id]?uid():id]={...blank(),...p}});save();render()}
+    catch(err){alert('That file is not a valid backup.')}});
+  e.target.value=''};
+
+load();render();
+</script>
+</body>
+</html>
