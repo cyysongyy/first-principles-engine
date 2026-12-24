@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>First Principles Engine</title>
+<title>Logical Reasoning 邏輯推理</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b19;--mute:#6b675f;--line:#e2dfd6;--acc:#1f5eff;--accsoft:#e6edff;--ok:#157a4a;--okbg:#e3f4ea;--warn:#a66300;--warnbg:#fff1d6;--bad:#b3261e;--badbg:#fbe4e2}
 @media (prefers-color-scheme:dark){:root{--bg:#14130f;--card:#1e1d18;--ink:#efece4;--mute:#a09b8f;--line:#33312a;--acc:#7da2ff;--accsoft:#222c47;--ok:#6fd49f;--okbg:#17301f;--warn:#f0b455;--warnbg:#382b10;--bad:#ff8f86;--badbg:#3a1a17}}
@@ -142,7 +142,7 @@ button.mic.on{background:var(--bad);border-color:var(--bad);color:#fff;animation
 <header>
   <div class="logo">
     <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6a18 18 0 0 0-10 33c2 1.5 3 3.5 3 6v2h14v-2c0-2.5 1-4.5 3-6A18 18 0 0 0 32 6z" fill="#ffd54a" stroke="#f5a800" stroke-width="2"/><rect x="25" y="49" width="14" height="5" rx="2" fill="#6b7a99"/><rect x="27" y="55" width="10" height="4" rx="2" fill="#4b5a78"/><path d="M26 22c1-4 4-6 7-6" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M10 12l-4-3M54 12l4-3M6 28H1M58 28h5" stroke="#f5a800" stroke-width="2.5" stroke-linecap="round"/></svg>
-    <div><h1>First Principles <span>Engine</span></h1><small>Go deeper. Find the truth.</small></div>
+    <div><h1 id="topic">Logical <span>Reasoning</span></h1><small>Go deeper. Find the truth.</small></div>
   </div>
   <select id="sel" aria-label="Problem"></select>
   <button id="new"></button><button id="mode"></button><button id="lang">中/EN</button><button id="vlang" hidden></button>
@@ -512,7 +512,7 @@ const TARGET='<svg viewBox="0 0 64 64" fill="none" stroke="#7fb2ff" stroke-width
 
 /* ---------- rendering ---------- */
 function renderChrome(){
-  const s=S();$('#new').textContent=t('new');$('#del').textContent=t('del');$('#bk').textContent=t('bk');$('#rs').textContent=t('rs');$('#mode').textContent=s.quick?t('full'):t('quick');
+  const s=S();$('#topic').innerHTML=DB.lang==='zh'?'邏輯<span>推理</span>':'Logical <span>Reasoning</span>';document.title=DB.lang==='zh'?'邏輯推理':'Logical Reasoning';$('#new').textContent=t('new');$('#del').textContent=t('del');$('#bk').textContent=t('bk');$('#rs').textContent=t('rs');$('#mode').textContent=s.quick?t('full'):t('quick');
   $('#sel').innerHTML=Object.entries(DB.items).sort((a,b)=>b[1].updated-a[1].updated).map(([id,p])=>`<option value="${id}"${id===DB.cur?' selected':''}>${esc((p.title||'Untitled problem').slice(0,40))}</option>`).join('');
 }
 function renderSide0(){

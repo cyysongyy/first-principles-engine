@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Concept Map Lab</title>
+<title>Logical Reasoning · Concept Map</title>
 <meta name="description" content="Build and analyze concept maps with Novak's five procedures. 用 Novak 五步驟建立與分析概念圖。">
 <meta name="theme-color" content="#2f7d6d">
 <style>
@@ -470,7 +470,7 @@ const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
 /* ---------- static i18n ---------- */
 function applyStatic(){
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
-  document.title = t("appTitle"); $("#h1").textContent = t("appTitle");
+  document.title = L("Logical Reasoning", "邏輯推理") + " · " + t("appTitle"); $("#h1").textContent = t("appTitle");
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll("[data-i18n-title]").forEach(el => el.title = t(el.dataset.i18nTitle));
   $("#b-lang").innerHTML = lang === "zh" ? "<b>中</b> / EN" : "中 / <b>EN</b>";
