@@ -353,7 +353,7 @@ function radar(s){
 
 /* ---------- steps ---------- */
 const STEPS=[
- s=>`<p class="lead">A badly framed problem gets a brilliant answer to the wrong question. Be concrete and measurable.</p>
+ s=>`<p class="lead">A badly framed problem gets a brilliant answer to the wrong question. Be concrete and measurable.</p>${examplePanel()}
   <label>The problem, in one or two sentences</label>
   <textarea data-k="title" placeholder="e.g. Students forget what they learn within a week">${esc(s.title)}</textarea>
   <label>Is this a goal, or a solution in disguise?</label>
@@ -517,7 +517,7 @@ function render0(){
   const s=S();
   if(s.quick){
     if(!s.beliefs.length)s.beliefs.push(newBelief());
-    $('#main').innerHTML=`<h2>Quick mode</h2><p class="lead">Three questions. Switch to full mode when it deserves more.</p>
+    $('#main').innerHTML=`<h2>Quick mode</h2><p class="lead">Three questions. Switch to full mode when it deserves more.</p>${examplePanel()}
      <label>1 · What am I trying to achieve?</label><textarea data-k="title">${esc(s.title)}</textarea>
      <label>2 · What belief am I taking for granted, and what is the evidence?</label>
      <textarea data-k="beliefs.0.text" style="min-height:48px">${esc(s.beliefs[0].text)}</textarea>
@@ -737,6 +737,74 @@ async function autoRun(){
   }finally{running=null;lock(false);autoBar();save()}
 }
 document.addEventListener('click',e=>{if(e.target.closest('button[data-auto]'))autoRun()});
+
+/* ---------- worked examples ---------- */
+// L(zh,en) keeps both languages side by side. Scores are illustrations, not data.
+const EXAMPLES=[
+ {id:'memory',icon:'🎓',name:['學生學了就忘','Students forget'],build:L=>({
+  title:L('學生上完課一週就忘記大部分內容','Students forget most of a lesson within a week'),kind:'goal',
+  outcome:L('四週後的小測，八成學生答對八成重點','After 4 weeks, 80% of students recall 80% of key points'),
+  frames:[L('問題不是教得少，而是學完沒有再提取','The gap is not teaching time but no later retrieval'),L('學生不知道哪些內容值得記住','Students do not know what is worth remembering'),L('複習的時間點排錯了','Review happens at the wrong time')],
+  whys:[L('舊知識忘了，新單元接不上','New units depend on what was forgotten'),L('學生會越來越跟不上、失去信心','Students fall behind and lose confidence'),L('希望學生能帶著所學解決問題','I want students to use what they learn')],
+  constraints:[[L('每週授課節數不能增加','No extra lessons per week'),'hard'],[L('習慣一單元教完才考試','We usually test only at the end of a unit'),'soft']],
+  beliefs:[[L('沒有再次提取的記憶會逐漸變弱','Memory weakens without later retrieval'),'Physics / logic','truth',L('遺忘曲線與提取練習是記憶研究的長期發現','Long-standing findings on forgetting and retrieval practice'),75],
+   [L('多寫回家作業就記得住','More homework means better memory'),'Convention','test',L('若作業量增加但保留率沒變，就不成立','False if more homework leaves recall unchanged')],
+   [L('複習一定要老師重講一次','Review means the teacher explains again'),'Convention','discard',L('只是習慣，學生自己回想也是複習','Habit only: students recalling is also review')]],
+  truths:[L('上課時間有限','Class time is limited'),L('要記得久，就必須在一段時間後再想起來','Lasting memory needs recall after a delay')],
+  parts:[[L('記住','Remember'),[L('第一次理解','First understanding'),L('間隔回想','Spaced recall')]],[L('知道有沒有記住','Check recall'),[L('低壓力小測','Low-stakes quiz')]]],
+  options:[[L('每節課前 3 分鐘回想上週重點','3-minute recall of last week at the start of class'),[4,5,5,5,5]],[L('每單元增加一份回家作業','Add one homework sheet per unit'),[2,4,4,5,3]],[L('取消單元大考，改成每週累積小測','Replace unit tests with weekly cumulative quizzes'),[5,3,2,3,2]]],
+  exp:{assumption:L('多寫回家作業就記得住','More homework means better memory'),test:L('兩個班比較四週：一班課前回想，一班加作業','Two classes for 4 weeks: one does recall, one gets homework'),metric:L('四週後延後測驗答對率','Delayed-test score after 4 weeks'),kill:L('回想班沒有比作業班好','Recall class does no better than homework class'),when:'2027-03-31'},
+  bias:{premortem:L('老師忙起來就跳過課前回想','Teachers skip the recall when busy'),steelman:L('作業有紙本紀錄，家長看得到','Homework leaves a record parents can see'),change:L('延後測驗兩班沒有差異','No difference on the delayed test')}})},
+ {id:'lunch',icon:'🏫',name:['營養午餐剩食','School lunch waste'],build:L=>({
+  title:L('營養午餐的蔬菜剩很多','A lot of vegetables are left over at school lunch'),kind:'goal',
+  outcome:L('一個月內蔬菜廚餘重量減少三成','Cut vegetable waste by weight 30% within a month'),
+  frames:[L('學生吃不慣某些菜色或煮法','Students dislike certain dishes or cooking styles'),L('打菜量和學生需要的量不符','Serving size does not match what students need'),L('用餐時間太短，蔬菜被留到最後','Lunch is too short and vegetables come last')],
+  whys:[L('食物被倒掉很浪費','Food is thrown away'),L('學生沒有吃到該有的營養','Students miss nutrition they need'),L('希望學生健康，也懂得珍惜食物','I want healthy students who value food')],
+  constraints:[[L('午餐經費不增加','No extra lunch budget'),'hard'],[L('習慣每人打一樣的份量','Everyone usually gets the same portion'),'soft']],
+  beliefs:[[L('沒被吃掉的營養不會被吸收','Nutrition left on the plate is not absorbed'),'Physics / logic','truth',L('沒吃下去就無法吸收','What is not eaten cannot be absorbed'),80],
+   [L('小孩就是不愛吃青菜','Children simply dislike vegetables'),'Convention','test',L('若換煮法後剩食明顯減少，就不成立','False if a new recipe cuts waste clearly')],
+   [L('每個人一定要打一樣多','Everyone must get the same amount'),'Convention','discard',L('食量不同，可以先少量再續','Appetites differ: start small, offer seconds')]],
+  truths:[L('經費固定','The budget is fixed'),L('每個學生的食量不同','Appetites differ between students')],
+  parts:[[L('菜色','Dishes'),[L('煮法','Cooking style'),L('搭配','Pairing')]],[L('供餐流程','Serving'),[L('打菜份量','Portion'),L('用餐時間','Lunch time')]]],
+  options:[[L('先打少量，吃完可以再添','Serve small first, seconds allowed'),[4,5,5,5,4]],[L('請廚房調整兩道常剩的菜','Ask the kitchen to change two dishes often left over'),[4,4,3,4,4]],[L('學生票選並參與設計每週一道蔬菜','Students vote on and co-design one vegetable dish a week'),[5,3,2,4,3]]],
+  exp:{assumption:L('小孩就是不愛吃青菜','Children simply dislike vegetables'),test:L('兩個班試一週少量續添，每天秤廚餘','Two classes try small-first for a week; weigh leftovers daily'),metric:L('每班蔬菜廚餘公克數','Grams of vegetable waste per class'),kill:L('一週後剩食沒有減少','No drop after one week'),when:'2027-03-15'},
+  bias:{premortem:L('續添太麻煩，導師不再執行','Seconds are a hassle and teachers stop'),steelman:L('改菜色能從根本解決口味問題','Changing dishes fixes taste at the source'),change:L('剩食主要來自特定菜色而非份量','Waste comes from certain dishes, not portions')}})},
+ {id:'exercise',icon:'👤',name:['沒時間運動','No time to exercise'],build:L=>({
+  title:L('工作忙，一直沒辦法規律運動','Work is busy and I cannot exercise regularly'),kind:'goal',
+  outcome:L('連續八週，每週至少活動三天','Active at least 3 days a week for 8 weeks in a row'),
+  frames:[L('不是沒時間，是沒有固定時段','Not a lack of time but no fixed slot'),L('目標太大，所以遲遲不開始','The goal is so big that I never start'),L('運動和生活動線分開，太麻煩','Exercise is out of my daily path')],
+  whys:[L('體力變差','My stamina is dropping'),L('精神不好影響工作和家庭','Low energy affects work and family'),L('想長期健康地做喜歡的事','I want to stay well enough to do what I love')],
+  constraints:[[L('上班時間固定','Working hours are fixed'),'hard'],[L('覺得一定要去健身房','I feel I must go to a gym'),'soft']],
+  beliefs:[[L('一天只有 24 小時','A day has only 24 hours'),'Physics / logic','truth',L('時間總量固定，只能重新分配','Total time is fixed; it can only be reallocated'),80],
+   [L('要有一小時才值得運動','Exercise only counts if I have an hour'),'Convention','test',L('若每天 15 分鐘能持續八週，就不成立','False if 15 minutes a day lasts 8 weeks')],
+   [L('要先有動力才能開始','I need motivation before I start'),'Fear / emotion','discard',L('可以先固定時間和地點，不靠心情','A fixed time and place does not depend on mood')]],
+  truths:[L('時間總量固定','Time is limited'),L('身體活動要持續才有效果','Activity helps only when sustained')],
+  parts:[[L('時段','Time slot'),[L('早上','Morning'),L('下班後','After work')]],[L('降低門檻','Lower the barrier'),[L('不用換場地','No travel')]]],
+  options:[[L('午餐後快走 15 分鐘','15-minute brisk walk after lunch'),[3,5,5,5,5]],[L('加入健身房，每週兩次','Join a gym, twice a week'),[4,2,2,3,3]],[L('每天通勤改騎自行車','Cycle to work every day'),[5,3,3,4,2]]],
+  exp:{assumption:L('要有一小時才值得運動','Exercise only counts if I have an hour'),test:L('先試兩週午餐後快走 15 分鐘','Try a 15-minute lunch walk for two weeks'),metric:L('每週完成天數','Days completed per week'),kill:L('兩週內每週少於三天','Fewer than 3 days a week'),when:'2027-01-31'},
+  bias:{premortem:L('下雨或開會就中斷，之後沒有恢復','Rain or meetings break the streak for good'),steelman:L('健身房有固定課表，較能持續','A gym timetable may keep me going'),change:L('兩週後體力和持續度都沒有改善','No gain in energy or consistency after two weeks')}})}
+];
+function examplePanel(){
+  return `<div class="chips"><span class="hint">${say('Reference examples:','參考範例：')}</span>${EXAMPLES.map(x=>`<button class="chip" data-ex="${x.id}">${x.icon} ${say(x.name[1],x.name[0])}</button>`).join('')}</div>`;
+}
+// Opens the example as its own problem, so nothing the user wrote is overwritten.
+function loadExample(id){
+  const x=EXAMPLES.find(e=>e.id===id),zh=DB.lang==='zh',tag=id+(zh?':zh':':en'),quick=S().quick;
+  let key=Object.keys(DB.items).find(k=>DB.items[k].ex===tag);
+  if(!key){
+    const d=x.build((z,e)=>zh?z:e),b=blank();
+    Object.assign(b,d,{ex:tag,title:(zh?'【範例】':'[Example] ')+d.title,
+      constraints:d.constraints.map(([text,type])=>({text,type})),
+      beliefs:d.beliefs.map(([text,src,v,note,conf])=>({text,src,v,ev:v==='truth'?'law':'none',conf:conf||60,note})),
+      parts:d.parts.map(([t,kids])=>({t,kids:kids.map(k=>({t:k,kids:[]}))})),
+      options:d.options.map(([text,[impact,cheap,fast,rev,safe]])=>({...DEFAULTS.options(),text,s:{impact,cheap,fast,rev,safe}})),
+      exp:{...b.exp,...d.exp}});
+    key=uid();DB.items[key]=b;
+  }
+  DB.cur=key;DB.items[key].quick=quick;DB.items[key].step=0;touch();render();scrollTo(0,0);
+  toast(say('Example loaded as a new problem. The scores are illustrations.','範例已另開成一個新問題，評分僅供示意。'));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-ex]');if(b)loadExample(b.dataset.ex)});
 
 /* ---------- events ---------- */
 const newBelief=x=>({text:x||'',src:'Convention',v:'test',ev:'none',conf:60,note:''});
