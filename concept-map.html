@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept Map Lab</title>
+<meta name="description" content="Build and analyze concept maps with Novak's five procedures. 用 Novak 五步驟建立與分析概念圖。">
+<meta name="theme-color" content="#2f7d6d">
+<style>
+:root{
+  --bg:#f6f4ef; --panel:#ffffff; --ink:#1f2328; --muted:#6b7280; --line:#d9d5cb;
+  --accent:#2f7d6d; --accent-ink:#ffffff; --warn:#b4540a; --good:#2f7d6d; --info:#4a63b8;
+  --node:#ffffff; --cross:#b3478a; --star:#e0a82e;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#16181b; --panel:#1f2226; --ink:#e8e6e1; --muted:#9aa0a8; --line:#34383e;
+    --accent:#4fb3a0; --accent-ink:#0e1513; --warn:#e8933f; --good:#4fb3a0; --info:#8ea2ee;
+    --node:#262a2f; --cross:#e07bb8; --star:#e8b94a; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:18px;margin:0}
+header .fq{flex:1;min-width:200px;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{border-color:transparent;color:var(--muted);padding:4px 8px}
+button.ghost:hover{color:var(--warn)}
+#b-lang b{color:var(--accent)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+input[type=color]{padding:0;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.stepper{display:flex;align-items:flex-start;padding:14px 16px 8px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel)}
+.fstep{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:84px;background:none;border:0;cursor:pointer;color:var(--muted);padding:0}
+.fstep .ic{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;background:var(--panel);position:relative;transition:.15s}
+.fstep .cnt{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:11px;display:grid;place-items:center;padding:0 5px}
+.fstep.done .ic{border-color:var(--accent);color:var(--accent)}
+.fstep.on .ic{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 0 5px rgba(47,125,109,.22)}
+.fstep.on .lb{color:var(--ink);font-weight:600}
+.fstep .lb{font-size:12px;text-align:center;line-height:1.2}
+.fstep .lb small{display:block;font-size:11px;opacity:.8}
+.conn{flex:1;min-width:14px;height:3px;border-radius:2px;background:var(--line);margin-top:22px}
+.conn.done{background:var(--accent)}
+
+main{display:grid;grid-template-columns:minmax(330px,440px) 1fr;gap:14px;padding:14px 16px;align-items:start}
+@media (max-width:900px){ main{grid-template-columns:1fr} }
+body.focus main{grid-template-columns:1fr} body.focus #panel{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+#panel{max-height:calc(100vh - 170px);overflow:auto}
+@media (max-width:900px){ #panel{max-height:none} }
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:14px;margin:16px 0 6px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+.rule{border-left:3px solid var(--accent);padding:4px 10px;margin:8px 0 12px;font-size:13px;background:var(--bg);border-radius:0 8px 8px 0}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row > input[type=text],.row > input:not([type]){flex:1}
+.stack{display:grid;gap:6px}
+ul.list{list-style:none;margin:8px 0;padding:0}
+ul.list li{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+ul.list li .grow{flex:1;min-width:0}
+ul.list li input.inl{width:100%}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.prop{font-size:14px}
+.prop b{font-weight:600}
+.prop i{color:var(--muted);font-style:normal}
+.prop.cross i{color:var(--cross)}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 8px;color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+details{margin:8px 0}
+summary{cursor:pointer;color:var(--muted);font-size:13px}
+
+.il{margin:6px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 8px}
+.il svg{display:block;width:100%;height:auto;max-height:90px}
+.il text{fill:var(--ink);font-size:11px;text-anchor:middle;font-family:inherit}
+.il .b{fill:var(--node);stroke:var(--accent);stroke-width:1.6}
+.il .hull{fill:rgba(47,125,109,.08);stroke:var(--accent)}
+.il rect.n{fill:var(--node);stroke:var(--accent);stroke-width:1.5}
+.il .ln{stroke:var(--muted);fill:none;stroke-width:1.5}
+.il .x{stroke:var(--cross);stroke-dasharray:5 3;fill:none;stroke-width:1.8}
+.il .ah{fill:var(--muted)}
+.il ellipse{fill:none;stroke:var(--muted);stroke-dasharray:3 3}
+.il .pill{fill:var(--bg);stroke:var(--muted)}
+
+.star{border:0;background:none;padding:0 1px;color:var(--line);font-size:17px;line-height:1}
+.star.on{color:var(--star)}
+.star:hover{color:var(--star);border:0}
+.stars{display:flex;flex:none}
+
+.lanes{display:grid;gap:8px}
+.lane{border:2px dashed var(--line);border-top:4px solid var(--lc,#7a808a);border-radius:10px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:50px}
+.lane.over{background:rgba(47,125,109,.12);border-style:solid}
+.lane .lt{width:100%;font-size:12px;font-weight:600;color:var(--muted)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--node);border:1.5px solid var(--lc,var(--line));border-radius:99px;padding:2px 10px;font-size:13px;cursor:grab;user-select:none}
+.chip b{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 4px}
+.tbl{display:grid;grid-template-columns:1fr 130px 110px;gap:6px;align-items:center;font-size:13px}
+.tbl .h{color:var(--muted);font-size:12px}
+.tbl select{width:100%}
+
+.mapcard{padding:0;overflow:hidden}
+.maptools{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.maptools .sp{flex:1}
+#map{display:block;width:100%;height:calc(100vh - 235px);min-height:420px;touch-action:none;background:var(--bg)}
+body.focus #map{height:calc(100vh - 215px)}
+[data-node]{cursor:grab}
+
+.rings{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.ring{display:flex;flex-direction:column;align-items:center;width:84px;text-align:center}
+.ring b{font-size:12px;line-height:1.2} .ring small{font-size:11px;color:var(--muted);line-height:1.2}
+.bar{display:grid;grid-template-columns:130px 1fr 24px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.bar em{font-style:normal;color:var(--muted);text-align:right}
+.sbar{display:flex;height:22px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.sbar i{display:block;min-width:4px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:6px}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px}
+table.mx{border-collapse:separate;border-spacing:3px;font-size:12px}
+table.mx th{font-weight:600;padding:2px 6px;text-align:center}
+table.mx td{width:38px;height:28px;text-align:center;border-radius:6px;color:var(--ink)}
+table.mx td.self{background:var(--bg)}
+.rep{display:grid;gap:8px}
+.rep .it{display:flex;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.rep .it .d{width:10px;border-radius:5px;flex:none}
+.rep .it.warn .d{background:var(--warn)} .rep .it.good .d{background:var(--good)} .rep .it.info .d{background:var(--info)}
+.rep .it b{display:block;font-size:14px}
+.rep .it span{font-size:13px;color:var(--muted)}
+
+/* ===== visual polish ===== */
+:root{
+  --bg:#eef5fc; --panel:#ffffff; --ink:#17304f; --muted:#5f7390; --line:#d3e2f3;
+  --accent:#2b7de9; --accent-ink:#ffffff; --good:#22a866; --info:#2b7de9; --warn:#d9731a;
+  --node:#ffffff; --cross:#c2399a; --star:#f2b01e;
+  --shadow:0 10px 28px rgba(50,100,170,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12202f; --panel:#1a2a3d; --ink:#e6eef8; --muted:#9db2cc; --line:#2f4560;
+    --accent:#5aa2ff; --accent-ink:#06121f; --node:#20344b; --cross:#f08ad0; --shadow:0 10px 28px rgba(0,0,0,.35); }
+}
+body{background:linear-gradient(135deg,#d8ecff 0%,#e9f6ef 50%,#fff5de 100%) fixed;min-height:100vh}
+@media (prefers-color-scheme: dark){ body{background:linear-gradient(135deg,#0d1824,#10222a 55%,#1c1a12) fixed} }
+
+header{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);padding:10px 20px;gap:10px 14px}
+@media (prefers-color-scheme: dark){ header{background:rgba(26,42,61,.78)} }
+header .logo{width:46px;height:46px;flex:none}
+header .brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-size:27px;letter-spacing:-.3px;background:linear-gradient(90deg,#1b4f9c,#2b7de9 60%,#22a866);-webkit-background-clip:text;background-clip:text;color:transparent}
+header .tag{color:var(--muted);font-style:italic;font-size:15px}
+@media (max-width:1150px){ header .tag{display:none} }
+
+button{border-radius:12px;padding:8px 14px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(50,100,170,.10);font-weight:500;transition:.12s}
+@media (prefers-color-scheme: dark){ button{background:#20344b} }
+button:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 5px 12px rgba(50,100,170,.18)}
+button.primary{background:linear-gradient(180deg,#38c47f,#22a866);border-color:#1f9a5e;color:#fff}
+#b-new{background:linear-gradient(180deg,#3b8cf2,#2b7de9);border-color:#2268c7;color:#fff}
+#b-lang b{color:var(--accent)}
+.star,.ghost,.fstep{box-shadow:none}
+.star:hover,.ghost:hover,.fstep:hover{transform:none;box-shadow:none}
+button.ghost{background:transparent}
+
+input,select,textarea{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px}
+@media (prefers-color-scheme: dark){ input,select,textarea{background:#12202f} }
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+input[type=color]{padding:0}
+
+.stepper{background:transparent;border:0;padding:8px 22px 0}
+.fstep{min-width:96px;color:var(--ink);padding-bottom:10px;position:relative;background:none}
+.fstep .ic{width:54px;height:54px;border:0;background:var(--c);color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.18);opacity:.5}
+.fstep.done .ic,.fstep.on .ic{opacity:1;border:0;color:#fff;background:var(--c)}
+.fstep.on .ic{transform:scale(1.07);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 28%,transparent),0 8px 16px rgba(0,0,0,.2)}
+.fstep .lb{font-size:13px;font-weight:600;color:var(--ink)}
+.fstep .lb small{font-weight:500;color:var(--muted)}
+.fstep.on::after{content:"";position:absolute;left:6%;right:6%;bottom:0;height:4px;border-radius:3px;background:var(--c)}
+.fstep .cnt{background:#fff;color:var(--c);border:2px solid var(--c)}
+.conn,.conn.done{height:4px;margin-top:25px;border-radius:3px;background:linear-gradient(90deg,var(--a),var(--b));opacity:.4}
+.conn.done{opacity:1}
+
+main{padding:16px 20px;gap:18px}
+.card{background:rgba(255,255,255,.86);backdrop-filter:blur(6px);border:1px solid #cfe1f7;border-radius:20px;box-shadow:var(--shadow);padding:18px 20px}
+@media (prefers-color-scheme: dark){ .card{background:rgba(26,42,61,.88);border-color:var(--line)} }
+.card.mapcard{padding:0;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(222,240,255,.92))}
+@media (prefers-color-scheme: dark){ .card.mapcard{background:linear-gradient(180deg,rgba(26,42,61,.92),rgba(18,32,47,.92))} }
+.maptools{padding:12px 14px;border-bottom:1px solid rgba(120,170,230,.25)}
+#map{background:transparent}
+
+h2{display:flex;align-items:center;gap:10px;font-size:21px;color:var(--ink);margin:0 0 6px}
+h2 small{font-size:15px !important}
+h2 .num{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:700;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+h2 .hico{margin-left:auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);flex:none}
+h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;color:var(--ink);margin:18px 0 8px}
+h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+
+.rule{position:relative;padding:10px 14px 10px 54px;border:1px solid #f3d98b;border-left:4px solid #f0b429;border-radius:14px;background:#fff7dc;color:#4a3b10;font-size:13.5px}
+.rule::before{content:"💡";position:absolute;left:14px;top:9px;font-size:24px}
+@media (prefers-color-scheme: dark){ .rule{background:#3a3217;border-color:#6b5a1f;color:#f3e6b8} }
+.il{background:rgba(255,255,255,.7);border-radius:14px;padding:8px 10px}
+@media (prefers-color-scheme: dark){ .il{background:rgba(18,32,47,.7)} }
+.lane,.rep .it{border-radius:14px}
+.badge{background:rgba(43,125,233,.08)}
+
+/* ===== voice input ===== */
+.vwrap{display:flex;gap:6px;align-items:center;flex:1;min-width:0}
+.vwrap > input,.vwrap > textarea{flex:1;min-width:0;width:100%}
+button.mic{flex:none;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--accent)}
+ul.list button.mic{width:32px;height:32px}
+button.mic.on{background:#e5484d;border-color:#c73b40;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}100%{box-shadow:0 0 0 10px rgba(229,72,77,0)}}
+#ask{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:18px;width:min(420px,92vw);box-shadow:var(--shadow)}
+#ask::backdrop{background:rgba(10,25,45,.4)}
+#ask .btns{justify-content:flex-end;margin-bottom:0}
+#b-ai{background:linear-gradient(180deg,#a86bea,#8a47d4);border-color:#7738bd;color:#fff}
+#ai{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:18px;width:min(460px,92vw);box-shadow:var(--shadow)}
+#ai::backdrop{background:rgba(10,25,45,.4)}
+#ai label{display:block;font-weight:600;margin-top:10px}
+#ai input[type=password],#ai input[type=text]{width:100%;font-weight:400}
+#ai .btns{justify-content:flex-end;margin-bottom:0}
+#ai .btns .ghost{margin-right:auto}
+#ai-note{font-size:13px;color:var(--warn);min-height:20px;margin-top:6px;overflow-wrap:anywhere}
+#pick{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:18px;width:min(440px,92vw);box-shadow:var(--shadow)}
+#pick::backdrop{background:rgba(10,25,45,.4)}
+#pick h2{margin-bottom:10px}
+#pick-list button{text-align:left;padding:12px 14px}
+#pick-list small{display:block;color:var(--muted);font-weight:400}
+#pick .btns{justify-content:flex-end;margin-bottom:0}
+#vmsg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+#vmsg:empty{display:none}
+.apptabs{display:flex;gap:6px;padding:8px 16px 0;position:relative;z-index:6;border-bottom:3px solid #2b6be6}
+.apptabs a{flex:1;max-width:280px;text-align:center;padding:9px 8px;border-radius:12px 12px 0 0;text-decoration:none;color:inherit;background:rgba(127,140,160,.18);font-weight:600;font-size:15px;line-height:1.3}
+.apptabs a small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.apptabs a[aria-current]{background:#2b6be6;color:#fff}
+#panel{max-height:calc(100vh - 225px)}
+@media (max-width:900px){#panel{max-height:none}}
+#map{height:calc(100vh - 290px)}
+body.focus #map{height:calc(100vh - 270px)}
+</style>
+</head>
+<body>
+<div class="apptabs" role="navigation" aria-label="工具分頁 Tools">
+  <a href="./">第一原理分析<small>First Principles</small></a>
+  <a href="concept-map.html" aria-current="page">概念圖<small>Concept Map</small></a>
+</div>
+<header>
+  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><line x1="24" y1="10" x2="10" y2="34" stroke="#6b7fa8" stroke-width="2.5"/><line x1="24" y1="10" x2="38" y2="32" stroke="#6b7fa8" stroke-width="2.5"/><line x1="10" y1="34" x2="38" y2="32" stroke="#c2399a" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="24" cy="10" r="7" fill="#2b7de9"/><circle cx="10" cy="34" r="7" fill="#f0a020"/><circle cx="38" cy="32" r="7" fill="#2fb46a"/><circle cx="26" cy="42" r="4" fill="#a45be0"/></svg>
+  <div class="brand"><h1 id="h1">Concept Map Lab</h1><span class="tag" data-i18n="tagline"></span></div>
+  <div class="fq" id="hfq"></div>
+  <button id="b-lang" title="中文 / English"></button>
+  <button id="b-ai" data-i18n="ai"></button>
+  <button id="b-sample" data-i18n="sample"></button>
+  <button id="b-import" data-i18n="import"></button>
+  <button id="b-new" data-i18n="new"></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<nav class="stepper" id="stepper"></nav>
+<main>
+  <section class="card" id="panel"></section>
+  <section class="card mapcard">
+    <div class="maptools">
+      <button id="b-auto" data-i18n="auto" data-i18n-title="autoTip"></button>
+      <button id="b-fit" data-i18n="fit" data-i18n-title="fitTip"></button>
+      <button id="b-focus" data-i18n="focusMap" data-i18n-title="focusTip"></button>
+      <span class="sp"></span>
+      <span data-i18n="mapHint"></span>
+      <span><svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="2"/></svg> <span data-i18n="lgLink"></span></span>
+      <span style="color:var(--cross)"><svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/></svg> <span data-i18n="lgCross"></span></span>
+    </div>
+    <svg id="map" role="img" aria-label="Concept map"></svg>
+  </section>
+</main>
+
+<dialog id="ask">
+  <form method="dialog">
+    <label for="ask-in" id="ask-msg"></label>
+    <div class="row"><input id="ask-in" type="text" autocomplete="off"></div>
+    <div class="btns"><button value="" formnovalidate id="ask-no" type="button"></button><button value="ok" class="primary" id="ask-ok"></button></div>
+    <div id="ask-note" role="status"></div>
+  </form>
+</dialog>
+<div id="vmsg" role="status"></div>
+
+<dialog id="pick">
+  <h2 data-i18n="pickTitle"></h2>
+  <div class="stack" id="pick-list"></div>
+  <div class="btns"><button type="button" id="pick-no" data-i18n="cancel"></button></div>
+</dialog>
+
+<dialog id="ai">
+  <form id="f-ai">
+    <h2 data-i18n="ai"></h2>
+    <p class="hint" data-i18n="aiSub"></p>
+    <label for="ai-focus" data-i18n="focusLabel"></label>
+    <div class="row"><input id="ai-focus" type="text" autocomplete="off" required></div>
+    <label for="ai-key">API key <span class="badge" id="ai-provider"></span></label>
+    <div class="row"><input id="ai-key" type="password" autocomplete="off" required></div>
+    <label for="ai-model" data-i18n="aiModel"></label>
+    <div class="row"><input id="ai-model" type="text" autocomplete="off" spellcheck="false" data-novoice></div>
+    <p class="hint" data-i18n="aiPrivacy" style="margin-top:8px"></p>
+    <div id="ai-note" role="status"></div>
+    <div class="btns"><button type="button" class="ghost" id="ai-forget" data-i18n="aiForget"></button><button type="button" id="ai-no" data-i18n="cancel"></button><button class="primary" id="ai-go"></button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+/* ===== Concept Map Lab — Novak's 5 procedures · 中/EN ===== */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "conceptMapLab.v1", LKEY = "conceptMapLab.lang";
+const PALETTE = ["#2f7d6d","#c2693a","#5b6fc7","#b3478a","#8a7a1f","#3a8fb7","#7d5ba6","#c24a4a"];
+
+/* ---------- i18n: each entry = [English, 中文]; values may be functions ---------- */
+let lang = (() => { try { const v = localStorage.getItem(LKEY); if (v) return v; } catch(e){} return (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en"; })();
+const D = {
+  appTitle:["Concept Map Lab","概念圖實驗室"],
+  tagline:["Turn your ideas into a clear concept map!","把你的想法變成清楚的概念圖！"],
+  sample:["📂 Load sample","📂 載入範例"], import:["⬆ Import","⬆ 匯入"], new:["＋ New","＋ 新建"],
+  auto:["✨ Auto layout","✨ 自動排版"], autoTip:["Clear manual positions and re-flow","清除手動位置並重新排版"],
+  fit:["⤢ Fit","⤢ 全圖"], fitTip:["Fit whole map in view","縮放到顯示整張圖"],
+  focusMap:["◎ Focus map","◎ 專注地圖"], focusTip:["Hide the side panel","隱藏側邊面板"],
+  mapHint:["Drag ● to link · double-click: add / rename · right-click or Delete: remove · wheel: zoom","拖曳 ● 連結 · 雙擊：新增／改名 · 右鍵或 Delete：刪除 · 滾輪：縮放"],
+  lgLink:["link","連結"], lgCross:["cross-link","交叉連結"],
+  fqPrefix:["Focus question: ","焦點問題："], fqNone:["No focus question yet — set one in step 1","尚未設定焦點問題 — 請在第 1 步設定"],
+  stepDone:["Next: ","下一步："], back:["← Back","← 上一步"],
+  unsorted:["Unsorted","未分群"],
+  s1sub:["Start from a focus question, then pick the key concepts that answer it.","從焦點問題出發，挑出能回答它的關鍵概念。"],
+  s1rule:["<b>Novak's rule:</b> a concept is a regularity or pattern named by one word or a short phrase (a noun). 10–25 concepts is enough. Rate each by importance (stars) and drop the weak ones.","<b>Novak 原則：</b>概念是用一個詞或短語（名詞）命名的規律或模式。10–25 個概念就夠了。用星星評重要度，捨棄較弱的。"],
+  focusLabel:["Focus question","焦點問題"],
+  focusPh:["e.g. Why do students arrive late, and what can we do?","例：為什麼學生會遲到？我們能做什麼？"],
+  addConcepts:["Add concepts","新增概念"], conceptPh:["One concept (noun or short phrase)","一個概念（名詞或短語）"],
+  add:["Add","新增"], dumpSum:["Brain-dump several at once (one per line, or comma-separated)","一次輸入多個（每行一個，或用逗號分隔）"], addAll:["Add all","全部加入"],
+  concepts:["Concepts","概念"], rLow:["Aim for at least 10","建議至少 10 個"], rHigh:["Over 25 — consider pruning","超過 25 個，考慮精簡"], rOk:["Good range","數量適中"],
+  noConcepts:["No concepts yet.","還沒有概念。"], conceptName:["Concept name","概念名稱"], importance:["Importance","重要度"], delConcept:["Delete concept","刪除概念"],
+  s2sub:["Group related concepts, then order each group from general to specific.","把相關概念分群，再把每群由一般排到具體。"],
+  s2rule:["<b>Novak's rule:</b> put the most general, inclusive concept at the top (level 1). More specific concepts sit below it. Give each cluster a name.","<b>Novak 原則：</b>把最一般、包容性最高的概念放在最上層（第 1 層），較具體的放在下方。替每群取名。"],
+  newClusterPh:["New cluster name","新群名稱"], addCluster:["Add cluster","新增群"], clusterColor:["Cluster color","群顏色"], clusterName:["Cluster name","群名稱"], delCluster:["Delete cluster","刪除群"],
+  addTwo:["Add at least two clusters.","請至少新增兩個群。"],
+  dragTitle:["Drag concepts into clusters","把概念拖進各群"], chipTitle:["Click: change level · Drag: move to another cluster","點擊：改層級 · 拖曳：移到其他群"],
+  dropHere:["drop concepts here","把概念拖到這裡"], laneHint:["Click a chip to change its level (L1 = most general). On a touch screen use the table below.","點標籤可改層級（L1 = 最一般）。觸控螢幕請用下方表格。"],
+  tableView:["Table view","表格檢視"], colConcept:["Concept","概念"], colCluster:["Cluster","群"], colLevel:["Level","層級"], none:["— none —","— 無 —"],
+  lv1:["1 · Most general","1 · 最一般"], lv2:["2 · Broad","2 · 較廣"], lv3:["3 · Specific","3 · 具體"], lv4:["4 · Most specific","4 · 最具體"],
+  addConceptsFirst1:["Add concepts in step 1 first.","請先在第 1 步新增概念。"], suggestLevels:["Suggest levels from importance","依重要度建議層級"],
+  s3sub:["Connect concepts inside each cluster with linking words so each pair reads as a sentence.","用連結詞連接同一群內的概念，讓每一對讀起來像一句話。"],
+  s3rule:["<b>Novak's rule:</b> two concepts plus linking words make a <i>proposition</i>, a meaningful statement. Read it aloud. If it isn't a true or sensible sentence, change the words. You can also drag the ● handle on the map.","<b>Novak 原則：</b>兩個概念加上連結詞，就構成<i>命題</i>，也就是有意義的陳述。念出來，如果不通順或不正確，就改連結詞。你也可以在圖上拖曳 ● 圓點。"],
+  s4sub:["Find relationships between concepts in different clusters. This is where new insight tends to appear.","找出不同群概念之間的關係，新洞見常在這裡出現。"],
+  s4rule:["<b>Novak's rule:</b> cross-links show how separate areas of knowledge connect. They are the most creative part of a map. Ask: <i>\"How does something in cluster A affect, depend on, or conflict with something in cluster B?\"</i>","<b>Novak 原則：</b>交叉連結顯示不同知識領域如何相連，是概念圖最有創意的部分。問問自己：<i>「A 群的某件事如何影響、依賴或牴觸 B 群的某件事？」</i>"],
+  fromConcept:["From concept","起點概念"], linkWords:["Linking words (a verb phrase)","連結詞（動詞片語）"], linkPh:["e.g. leads to, depends on","例：導致、取決於"], toConcept:["To concept","終點概念"],
+  addLink:["Add link","新增連結"], addCrossBtn:["Add cross-link","新增交叉連結"],
+  noOther:["No other concepts in this cluster.","此群沒有其他概念。"], noOtherCl:["No concepts in other clusters.","其他群沒有概念。"],
+  addConceptsFirst:["Add concepts first.","請先新增概念。"], crossNeed:["Cross-links need at least two clusters (step 2).","交叉連結需要至少兩個群（第 2 步）。"],
+  propsWithin:["Propositions within clusters","群內命題"], crossLinksH:["Cross-links","交叉連結"], noLinks:["No links yet.","還沒有連結。"], noCross:["No cross-links yet.","還沒有交叉連結。"],
+  pairsNone:["Cluster pairs with no cross-link yet:","尚無交叉連結的群組配對："], delLink:["Delete link","刪除連結"],
+  lw:[["is a type of","includes","causes","leads to","depends on","requires","influences","is part of","enables","prevents","is measured by","results in","contrasts with","supports","determines","must align with","reduces","increases"],
+      ["屬於","包含","導致","通往","取決於","需要","影響","是…的一部分","使能夠","防止","以…衡量","造成","與…對比","支持","決定","必須配合","減少","增加"]],
+  s5sub:["Anchor abstract concepts to specific events, objects, or cases.","把抽象概念連到具體的事件、物件或案例。"],
+  s5rule:["<b>Novak's rule:</b> examples are specific instances. They are not concepts, so they appear as ovals below a concept and are not linked. They make the map testable.","<b>Novak 原則：</b>例子是具體的實例，不是概念，所以以橢圓形掛在概念下方，也不與其他概念連線。它讓概念圖可以被檢驗。"],
+  concept:["Concept","概念"], concreteEx:["Concrete example","具體例子"], exPh:["e.g. Typhoon day: bus 40 min late","例：颱風天：公車晚 40 分鐘"], addEx:["Add example","新增例子"],
+  examples:["Examples","例子"], eg:["e.g.","例："], noEx:["No examples yet.","還沒有例子。"], delEx:["Delete example","刪除例子"], reviewBtn:["Review →","檢視 →"],
+  s6sub:["A visual health check of your map, then written findings and exports.","先看概念圖的視覺化健檢，再看文字發現與匯出。"],
+  dashNone:["Add concepts to see the dashboard.","新增概念後即可看到儀表板。"],
+  rConcepts:["Concepts","概念數"], rClustered:["Clustered","已分群"], rClusteredSub:["have a group","已歸群"], rConn:["Connected","已連結"], rConnSub:["have a link","有連結"],
+  rCross:["Cross-linked","交叉連結"], rCrossSub:["cluster pairs","群組配對"], rEx:["Examples","有例子"], rExSub:["concepts covered","概念涵蓋"],
+  mostConn:["Most connected concepts","連結最多的概念"], balance:["Cluster balance","群組平衡"], heat:["Cross-link heat map","交叉連結熱度圖"], needTwo:["Needs at least two clusters.","需要至少兩個群。"],
+  findings:["Findings","發現"], allProps:["All propositions","全部命題"], noneDot:["None.","無。"], crossTag:["cross","交叉"], exportH:["Export","匯出"],
+  png:["PNG image","PNG 圖片"], svgB:["SVG","SVG"], mdOut:["Markdown outline","Markdown 大綱"], copyOut:["Copy outline","複製大綱"], jsonB:["JSON (backup)","JSON（備份）"],
+  copied:["Copied ✓","已複製 ✓"], copyFail:["Copy failed","複製失敗"], revise:["Revise from step 1","從第 1 步重新修改"],
+  aNoFocus:["No focus question","沒有焦點問題"], aNoFocusD:["A map without a focus question tends to wander. Add one in step 1.","沒有焦點問題的概念圖容易失焦，請在第 1 步補上。"],
+  aFew:[n=>`Few concepts (${n})`, n=>`概念偏少（${n}）`], aFewD:["Fewer than ~10 concepts rarely captures a problem. Revisit step 1.","少於約 10 個概念很難涵蓋一個問題，請回到第 1 步。"],
+  aMany:[n=>`Many concepts (${n})`, n=>`概念偏多（${n}）`], aManyD:["Novak suggests 15–25. Prune the lowest-ranked ones.","Novak 建議 15–25 個，請刪掉重要度最低的。"],
+  aOk:[n=>`Concept count is workable (${n})`, n=>`概念數量適中（${n}）`], aOkD:["Within the suggested range.","在建議範圍內。"],
+  aUnsorted:[n=>`${n} concept(s) not in any cluster`, n=>`${n} 個概念尚未分群`], aAllCl:["Every concept belongs to a cluster","每個概念都已分群"],
+  aNoRoot:["No level-1 (most general) concept","沒有第 1 層（最一般）概念"], aNoRootD:["Mark the most inclusive concept in each cluster as level 1.","把每群中最具包容性的概念設為第 1 層。"],
+  aOrph:[n=>`${n} concept(s) with no links`, n=>`${n} 個概念沒有連結`], aOrphD:[" — link them or remove them."," — 請連結或刪除。"],
+  aNoProp:["No propositions yet","還沒有命題"], aNoPropD:["Add links in step 3.","請在第 3 步新增連結。"], aNoOrph:["No orphan concepts","沒有孤立概念"],
+  aFrag:["Clusters that split into disconnected pieces","分裂成互不相連的群"], aPieces:[(k,n)=>`${k} (${n} pieces)`, (k,n)=>`${k}（${n} 塊）`],
+  aNoCross:["No cross-links","沒有交叉連結"], aNoCrossD:["Cross-links reveal synthesis and surprises. Try step 4.","交叉連結能帶來整合與驚喜，試試第 4 步。"],
+  aCrossN:[n=>`${n} cross-link(s)`, n=>`${n} 條交叉連結`], aGaps:["No link yet between: ","尚未連結："], aAllConn:["Every pair of clusters is connected.","每一對群組都已連結。"],
+  aVague:[n=>`${n} vague linking phrase(s)`, n=>`${n} 個連結詞過於籠統`], aVagueD:["Use meaningful verbs (causes, depends on…). Check: ","請用有意義的動詞（導致、取決於…）。檢查："],
+  aHubs:["Likely leverage points","可能的槓桿點"], aHub:[(l,n)=>`${l} (${n} links)`, (l,n)=>`${l}（${n} 條連結）`],
+  aHubsD:[" — the most connected concepts. Changing them affects the most of the map."," — 連結最多的概念，改變它們對整張圖影響最大。"],
+  aNoEx:["No examples","沒有例子"], aNoExD:["Ground the map in concrete cases (step 5).","用具體案例讓概念圖落地（第 5 步）。"],
+  aSomeNoEx:[n=>`${n} specific concept(s) with no example`, n=>`${n} 個具體概念沒有例子`], aAllEx:["Specific concepts all have examples","具體概念都有例子"],
+  pRename:["Rename concept","重新命名概念"], pNew:["New concept (noun or short phrase)","新增概念（名詞或短語）"],
+  pDel:[l=>`Delete "${l}" and its links and examples?`, l=>`刪除「${l}」及其連結與例子？`],
+  pLink:[(a,b)=>`${a} — (linking words) → ${b}`, (a,b)=>`${a} —（連結詞）→ ${b}`], pLinkDef:["leads to","導致"],
+  pNewMap:["Start a new empty map? The current one will be cleared (export it first to keep a copy).","要建立新的空白概念圖嗎？目前的內容會被清除（可先匯出備份）。"],
+  pSample:["Replace the current map with the sample?","要用範例取代目前的概念圖嗎？"], pBad:["That file isn't a valid concept-map JSON.","這不是有效的概念圖 JSON 檔。"],
+  emptyMap1:["Your concept map will appear here.","你的概念圖會顯示在這裡。"], emptyMap2:["Add concepts in step 1, or load the sample.","請在第 1 步新增概念，或載入範例。"],
+  mdTitle:["# Concept map","# 概念圖"], mdFocus:["**Focus question:**","**焦點問題：**"], mdNone:["(none)","（無）"], mdProps:["Propositions:","命題："], mdUn:["## Unsorted","## 未分群"], mdCross:["## Cross-links","## 交叉連結"], mdRev:["## Review","## 檢視"],
+  mic:["Voice input","語音輸入"], micStop:["Stop listening","停止聆聽"], ok:["OK","確定"], cancel:["Cancel","取消"],
+  micDenied:["Microphone blocked. Allow it in your browser settings.","麥克風被封鎖，請在瀏覽器設定中允許使用。"],
+  micNone:["Didn't catch that. Tap the mic and try again.","沒有聽到聲音，請再按一次麥克風。"],
+  micFail:["Voice input isn't available right now (check the network, or try Chrome or Safari).","目前無法語音辨識（請確認網路，或改用 Chrome／Safari 開啟）。"],
+  ai:["⚡ One-click","⚡ 一鍵完成"],
+  aiSub:["Enter a focus question and AI drafts all five steps. Treat it as a first draft and revise it.","輸入焦點問題，AI 會一次完成五個步驟。結果是草稿，請再自行修改。"],
+  aiModel:["Model (leave blank for default)","模型（留空用預設）"],
+  aiPrivacy:["The key is stored only in this browser and sent only to the AI provider. Don't use it on a shared computer, and don't type personal data.","金鑰只存在這個瀏覽器，只會傳給該 AI 服務商。公用電腦請勿儲存，焦點問題請勿輸入個資。"],
+  aiForget:["Forget key","清除金鑰"], aiForgot:["Key removed from this browser.","已從這個瀏覽器清除金鑰。"],
+  aiGo:["Generate","開始產生"], aiBusy:["Generating… (up to a minute)","產生中…（約需一分鐘內）"],
+  aiReplace:["Replace the current map with the AI draft? (export it first to keep a copy)","要用 AI 草稿取代目前的概念圖嗎？（可先匯出備份）"],
+  aiBadKey:["The API key was rejected. Check that it was copied in full.","API key 被拒絕，請確認有完整複製。"],
+  aiQuota:["Quota or rate limit reached. Try again later or check your plan.","額度或頻率已達上限，請稍後再試或檢查方案。"],
+  aiNoModel:["That model isn't available. Clear the model field or enter another name.","找不到這個模型，請清空模型欄位或改填其他名稱。"],
+  aiNet:["Couldn't reach the AI service. Check the network.","連不上 AI 服務，請檢查網路。"],
+  aiBad:["The AI reply couldn't be read. Please try again.","AI 回覆格式無法讀取，請再試一次。"],
+  aiErr:["The AI service returned an error: ","AI 服務回傳錯誤："],
+  pickTitle:["Choose a sample","選擇範例"],
+  iCore:["core","核心"], iKey:["key","關鍵"], iSleep:["Sleep","睡眠"], iMorning:["Morning routine","早晨流程"], iLeads:["leads to","導致"], iCrossL:["cross-link","交叉連結"], iRain:["Rainy weather","下雨天"], iTyph:["Typhoon day: bus 40 min late","颱風天：公車晚 40 分鐘"]
+};
+const t = (k, ...a) => { const e = D[k]; if (!e) return k; const v = e[lang === "zh" ? 1 : 0]; return typeof v === "function" ? v(...a) : v; };
+const L = (en, zh) => lang === "zh" ? zh : en;
+
+const STEPS = [
+  {id:1, en:"Selection", zh:"選擇"}, {id:2, en:"Cluster", zh:"分群"}, {id:3, en:"Linkage", zh:"連結"},
+  {id:4, en:"Cross-linkage", zh:"交叉連結"}, {id:5, en:"Example", zh:"舉例"}, {id:6, en:"Review", zh:"檢視"}
+];
+const stepName = (n, l = lang) => l === "zh" ? STEPS[n-1].zh : STEPS[n-1].en;
+const otherName = n => stepName(n, lang === "zh" ? "en" : "zh");
+const STEP_COL = ["", "#2b7de9", "#a45be0", "#2fb46a", "#f0a020", "#19b3c4", "#2fb46a"];
+const h2 = n => `<h2 style="--c:${STEP_COL[n]}"><span class="num">${n < 6 ? n : "✓"}</span>${stepName(n)} <small style="color:var(--muted);font-weight:400">${otherName(n)}</small><span class="hico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg></span></h2>`;
+const nextBtn = n => `<button class="primary" data-step="${n}">${t("stepDone")}${stepName(n)} →</button>`;
+
+const ICON = {
+  1:'<path d="M5 7h14M5 12h14M5 17h9"/>',
+  2:'<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/>',
+  3:'<rect x="3" y="9" width="6" height="6" rx="1"/><rect x="15" y="9" width="6" height="6" rx="1"/><path d="M9 12h6"/>',
+  4:'<rect x="3" y="14" width="6" height="6" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/><path d="M6 14C6 5 18 5 18 14" stroke-dasharray="3 2"/>',
+  5:'<ellipse cx="12" cy="12" rx="8" ry="5" stroke-dasharray="3 2"/>',
+  6:'<path d="M5 13l4 4L19 7"/>'
+};
+const illus = n => ({
+  1:`<svg viewBox="0 0 300 80" aria-hidden="true"><circle class="b" cx="40" cy="40" r="26"/><circle class="b" cx="104" cy="28" r="16"/><circle class="b" cx="146" cy="52" r="12"/><circle class="b" cx="200" cy="36" r="20"/><circle class="b" cx="256" cy="50" r="10"/><text x="40" y="44">${t("iCore")}</text><text x="200" y="40">${t("iKey")}</text></svg>`,
+  2:`<svg viewBox="0 0 300 80" aria-hidden="true"><rect class="hull" x="8" y="6" width="86" height="68" rx="10"/><rect class="hull" x="108" y="6" width="86" height="68" rx="10"/><rect class="hull" x="208" y="6" width="86" height="68" rx="10"/>
+   <rect class="n" x="28" y="14" width="46" height="14" rx="4"/><rect class="n" x="16" y="46" width="32" height="14" rx="4"/><rect class="n" x="54" y="46" width="32" height="14" rx="4"/>
+   <rect class="n" x="128" y="14" width="46" height="14" rx="4"/><rect class="n" x="116" y="46" width="32" height="14" rx="4"/><rect class="n" x="154" y="46" width="32" height="14" rx="4"/>
+   <rect class="n" x="228" y="14" width="46" height="14" rx="4"/><rect class="n" x="216" y="46" width="32" height="14" rx="4"/><rect class="n" x="254" y="46" width="32" height="14" rx="4"/>
+   <path class="ln" d="M51 28V46M51 36H32V46M51 36H70V46"/><path class="ln" d="M151 28V46M151 36H132V46M151 36H170V46"/><path class="ln" d="M251 28V46M251 36H232V46M251 36H270V46"/></svg>`,
+  3:`<svg viewBox="0 0 300 80" aria-hidden="true"><rect class="n" x="14" y="26" width="84" height="28" rx="8"/><rect class="n" x="202" y="26" width="84" height="28" rx="8"/><text x="56" y="44">${t("iSleep")}</text><text x="244" y="44">${t("iMorning")}</text>
+   <path class="ln" d="M98 40H196"/><path class="ah" d="M200 40l-9-5v10z"/><rect class="pill" x="118" y="31" width="64" height="18" rx="9"/><text x="150" y="44">${t("iLeads")}</text></svg>`,
+  4:`<svg viewBox="0 0 300 80" aria-hidden="true"><rect class="hull" x="8" y="30" width="110" height="46" rx="10"/><rect class="hull" x="182" y="30" width="110" height="46" rx="10"/><rect class="n" x="28" y="44" width="70" height="20" rx="6"/><rect class="n" x="202" y="44" width="70" height="20" rx="6"/>
+   <path class="x" d="M63 44Q150 -18 237 44"/><path class="ah" d="M237 45l-7-8 10-2z" style="fill:var(--cross)"/><text x="150" y="22" style="fill:var(--cross)">${t("iCrossL")}</text></svg>`,
+  5:`<svg viewBox="0 0 300 80" aria-hidden="true"><rect class="n" x="100" y="6" width="100" height="24" rx="8"/><text x="150" y="22">${t("iRain")}</text><path class="ln" stroke-dasharray="2 3" d="M150 30V44"/><ellipse cx="150" cy="58" rx="70" ry="14"/><text x="150" y="62" style="font-style:italic">${t("iTyph")}</text></svg>`
+})[n];
+
+const blank = () => ({focus:"", concepts:[], clusters:[], links:[], examples:[], step:1});
+let S = load() || blank();
+let selected = null;
+
+function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); return j && j.concepts ? j : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- helpers ---------- */
+const C_ = id => S.concepts.find(c => c.id === id);
+const K_ = id => S.clusters.find(k => k.id === id);
+const clusterOf = id => C_(id)?.cluster ?? null;
+const isCross = l => clusterOf(l.from) !== clusterOf(l.to);
+const withinLinks = () => S.links.filter(l => !isCross(l));
+const crossLinks  = () => S.links.filter(isCross);
+const exOf = id => S.examples.filter(e => e.concept === id);
+const colorOf = c => K_(c.cluster)?.color || "#7a808a";
+function degrees(){ const d = {}; S.concepts.forEach(c => d[c.id] = 0); S.links.forEach(l => { if (l.from in d) d[l.from]++; if (l.to in d) d[l.to]++; }); return d; }
+
+const _cv = document.createElement("canvas").getContext("2d");
+function measure(s, px = 14, bold = false){ _cv.font = `${bold?"600 ":""}${px}px system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif`; return _cv.measureText(s).width; }
+const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+/* ---------- static i18n ---------- */
+function applyStatic(){
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = t("appTitle"); $("#h1").textContent = t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-title]").forEach(el => el.title = t(el.dataset.i18nTitle));
+  $("#b-lang").innerHTML = lang === "zh" ? "<b>中</b> / EN" : "中 / <b>EN</b>";
+  $("#stepper").setAttribute("aria-label", lang === "zh" ? "Novak 五步驟" : "Novak's five procedures");
+}
+
+/* ---------- panel rendering ---------- */
+function renderAll(){ renderHeader(); renderStepper(); renderPanel(); renderMap(); }
+function renderHeader(){ $("#hfq").textContent = S.focus ? t("fqPrefix") + S.focus : t("fqNone"); }
+
+function renderStepper(){
+  const counts = [0, S.concepts.length, S.clusters.length, withinLinks().length, crossLinks().length, S.examples.length, 0];
+  const done = i => i < 6 ? counts[i] > 0 : counts.slice(1, 6).every(v => v > 0);
+  $("#stepper").innerHTML = STEPS.map((s, i) =>
+    `${i ? `<span class="conn ${done(i)?"done":""}" style="--a:${STEP_COL[i]};--b:${STEP_COL[i+1]}"></span>` : ""}<button class="fstep ${S.step===s.id?"on":""} ${done(s.id)?"done":""}" style="--c:${STEP_COL[s.id]}" data-step="${s.id}" aria-label="${stepName(s.id)}">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[s.id]}</svg>${counts[s.id] ? `<span class="cnt">${counts[s.id]}</span>` : ""}</span>
+      <span class="lb">${s.id<6 ? s.id+" · " : ""}${stepName(s.id)}<small>${otherName(s.id)}</small></span></button>`).join("");
+}
+
+function conceptOptions(list, selectedId){ return list.map(c => `<option value="${c.id}" ${c.id===selectedId?"selected":""}>${esc(c.label)}</option>`).join(""); }
+function groupedOptions(list, selectedId){
+  const groups = [...S.clusters.map(k => [k.name, list.filter(c => c.cluster === k.id)]), [t("unsorted"), list.filter(c => !K_(c.cluster))]];
+  return groups.filter(g => g[1].length).map(g => `<optgroup label="${esc(g[0])}">${conceptOptions(g[1], selectedId)}</optgroup>`).join("");
+}
+
+function renderPanel(){
+  stopVoice();
+  $("#panel").innerHTML = [null, step1, step2, step3, step4, step5, step6][S.step]();
+  addMics($("#panel"));
+  if (S.step === 3 || S.step === 4) fillTo();
+}
+
+function step1(){
+  const sorted = [...S.concepts].sort((a,b) => b.rank - a.rank), n = S.concepts.length;
+  return `
+  ${h2(1)}
+  <p class="hint">${t("s1sub")}</p>
+  <div class="il">${illus(1)}</div>
+  <div class="rule">${t("s1rule")}</div>
+  <label for="focus"><b>${t("focusLabel")}</b></label>
+  <div class="row"><input id="focus" type="text" value="${esc(S.focus)}" placeholder="${esc(t("focusPh"))}"></div>
+  <h3>${t("addConcepts")}</h3>
+  <form id="f-concept" class="row"><input name="label" type="text" placeholder="${esc(t("conceptPh"))}" autocomplete="off" required><button class="primary">${t("add")}</button></form>
+  <details><summary>${t("dumpSum")}</summary>
+    <textarea id="dump" rows="4" style="width:100%"></textarea>
+    <div class="btns"><button data-act="dump">${t("addAll")}</button></div></details>
+  <h3>${t("concepts")} <span class="badge">${n}</span> <span class="hint" style="margin:0">${n<8?t("rLow"):n>25?t("rHigh"):t("rOk")}</span></h3>
+  ${sorted.length ? `<ul class="list">${sorted.map(c => `
+    <li><input class="inl grow" data-cid="${c.id}" data-f="label" value="${esc(c.label)}" aria-label="${esc(t("conceptName"))}">
+    <span class="stars">${[1,2,3,4,5].map(v => `<button class="star ${c.rank>=v?"on":""}" data-act="rank" data-cid="${c.id}" data-v="${v}" aria-label="${esc(t("importance"))} ${v}/5">★</button>`).join("")}</span>
+    <button class="ghost" data-act="del-concept" data-cid="${c.id}" aria-label="${esc(t("delConcept"))}">✕</button></li>`).join("")}</ul>` : `<div class="empty">${t("noConcepts")}</div>`}
+  <div class="btns">${nextBtn(2)}</div>`;
+}
+
+function laneHTML(id, name, color){
+  const items = S.concepts.filter(c => (c.cluster || "") === id).sort((a,b) => a.level - b.level || b.rank - a.rank);
+  return `<div class="lane" data-lane="${id}" style="--lc:${color}"><div class="lt">${esc(name)} <span class="badge">${items.length}</span></div>
+    ${items.map(c => `<span class="chip" draggable="true" data-cid="${c.id}" title="${esc(t("chipTitle"))}"><b>L${c.level}</b> ${esc(c.label)}</span>`).join("") || `<span class="empty">${t("dropHere")}</span>`}</div>`;
+}
+
+function step2(){
+  return `
+  ${h2(2)}
+  <p class="hint">${t("s2sub")}</p>
+  <div class="il">${illus(2)}</div>
+  <div class="rule">${t("s2rule")}</div>
+  <form id="f-cluster" class="row"><input name="name" type="text" placeholder="${esc(t("newClusterPh"))}" autocomplete="off" required><button class="primary">${t("addCluster")}</button></form>
+  ${S.clusters.length ? `<ul class="list">${S.clusters.map(k => `
+    <li><input type="color" value="${k.color}" data-kid="${k.id}" data-f="ccolor" aria-label="${esc(t("clusterColor"))}"><input class="inl grow" data-kid="${k.id}" data-f="cname" value="${esc(k.name)}" aria-label="${esc(t("clusterName"))}">
+    <span class="badge">${S.concepts.filter(c=>c.cluster===k.id).length}</span>
+    <button class="ghost" data-act="del-cluster" data-kid="${k.id}" aria-label="${esc(t("delCluster"))}">✕</button></li>`).join("")}</ul>` : `<div class="empty">${t("addTwo")}</div>`}
+  <h3>${t("dragTitle")}</h3>
+  <div class="lanes">${laneHTML("", t("unsorted"), "#7a808a")}${S.clusters.map(k => laneHTML(k.id, k.name, k.color)).join("")}</div>
+  <p class="hint" style="margin-top:6px">${t("laneHint")}</p>
+  <details><summary>${t("tableView")}</summary>
+  ${S.concepts.length ? `<div class="tbl"><span class="h">${t("colConcept")}</span><span class="h">${t("colCluster")}</span><span class="h">${t("colLevel")}</span>
+    ${[...S.concepts].sort((a,b)=>b.rank-a.rank).map(c => `
+      <span>${esc(c.label)}</span>
+      <select data-cid="${c.id}" data-f="cluster" aria-label="${esc(t("colCluster"))}: ${esc(c.label)}"><option value="">${t("none")}</option>${S.clusters.map(k=>`<option value="${k.id}" ${c.cluster===k.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select>
+      <select data-cid="${c.id}" data-f="level" aria-label="${esc(t("colLevel"))}: ${esc(c.label)}">${[1,2,3,4].map(l=>`<option value="${l}" ${c.level===l?"selected":""}>${t("lv"+l)}</option>`).join("")}</select>`).join("")}
+    </div>` : `<div class="empty">${t("addConceptsFirst1")}</div>`}</details>
+  <div class="btns"><button data-act="suggest-levels">${t("suggestLevels")}</button><button data-step="1">${t("back")}</button>${nextBtn(3)}</div>`;
+}
+
+function linkListHTML(links, cross){
+  if (!links.length) return `<div class="empty">${cross ? t("noCross") : t("noLinks")}</div>`;
+  return `<ul class="list">${links.map(l => `<li><span class="grow prop ${cross?"cross":""}"><b>${esc(C_(l.from)?.label)}</b> <i>— ${esc(l.phrase)} →</i> <b>${esc(C_(l.to)?.label)}</b></span><button class="ghost" data-act="del-link" data-lid="${l.id}" aria-label="${esc(t("delLink"))}">✕</button></li>`).join("")}</ul>`;
+}
+
+function linkForm(cross){
+  if (S.concepts.length < 2) return `<div class="empty">${t("addConceptsFirst")}</div>`;
+  if (cross && S.clusters.length < 2) return `<div class="empty">${t("crossNeed")}</div>`;
+  return `<form id="f-link" data-cross="${cross?1:0}" class="stack">
+    <label>${t("fromConcept")}<select name="from">${groupedOptions(S.concepts)}</select></label>
+    <label>${t("linkWords")}<input name="phrase" list="lw" type="text" placeholder="${esc(t("linkPh"))}" autocomplete="off" required></label>
+    <datalist id="lw">${t("lw").map(w=>`<option value="${w}">`).join("")}</datalist>
+    <label>${t("toConcept")}<select name="to"></select></label>
+    <div class="row"><button class="primary">${cross ? t("addCrossBtn") : t("addLink")}</button><span class="hint" style="margin:0" id="lhint"></span></div></form>`;
+}
+
+function step3(){
+  return `
+  ${h2(3)}
+  <p class="hint">${t("s3sub")}</p>
+  <div class="il">${illus(3)}</div>
+  <div class="rule">${t("s3rule")}</div>
+  ${linkForm(false)}
+  <h3>${t("propsWithin")} <span class="badge">${withinLinks().length}</span></h3>
+  ${linkListHTML(withinLinks(), false)}
+  <div class="btns"><button data-step="2">${t("back")}</button>${nextBtn(4)}</div>`;
+}
+
+function step4(){
+  const pairs = uncoveredPairs();
+  return `
+  ${h2(4)}
+  <p class="hint">${t("s4sub")}</p>
+  <div class="il">${illus(4)}</div>
+  <div class="rule">${t("s4rule")}</div>
+  ${linkForm(true)}
+  ${pairs.length ? `<p class="hint">${t("pairsNone")} ${pairs.map(p=>`<span class="badge">${esc(p[0])} ↔ ${esc(p[1])}</span>`).join(" ")}</p>` : ""}
+  <h3>${t("crossLinksH")} <span class="badge">${crossLinks().length}</span></h3>
+  ${linkListHTML(crossLinks(), true)}
+  <div class="btns"><button data-step="3">${t("back")}</button>${nextBtn(5)}</div>`;
+}
+
+function step5(){
+  return `
+  ${h2(5)}
+  <p class="hint">${t("s5sub")}</p>
+  <div class="il">${illus(5)}</div>
+  <div class="rule">${t("s5rule")}</div>
+  ${S.concepts.length ? `<form id="f-example" class="stack">
+    <label>${t("concept")}<select name="concept">${groupedOptions(S.concepts)}</select></label>
+    <label>${t("concreteEx")}<input name="text" type="text" placeholder="${esc(t("exPh"))}" autocomplete="off" required></label>
+    <div class="row"><button class="primary">${t("addEx")}</button></div></form>` : `<div class="empty">${t("addConceptsFirst")}</div>`}
+  <h3>${t("examples")} <span class="badge">${S.examples.length}</span></h3>
+  ${S.examples.length ? `<ul class="list">${S.examples.map(e => `<li><span class="grow prop"><b>${esc(C_(e.concept)?.label)}</b> <i>${t("eg")}</i> ${esc(e.text)}</span><button class="ghost" data-act="del-ex" data-eid="${e.id}" aria-label="${esc(t("delEx"))}">✕</button></li>`).join("")}</ul>` : `<div class="empty">${t("noEx")}</div>`}
+  <div class="btns"><button data-step="4">${t("back")}</button><button class="primary" data-step="6">${t("reviewBtn")}</button></div>`;
+}
+
+/* ---------- review dashboard ---------- */
+function ring(p, label, sub){
+  const r = 26, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, p));
+  const col = v >= .8 ? "var(--good)" : v >= .4 ? "var(--info)" : "var(--warn)";
+  return `<div class="ring"><svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true">
+    <circle cx="35" cy="35" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="8"/>
+    <circle cx="35" cy="35" r="${r}" fill="none" style="stroke:${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 35 35)"/>
+    <text x="35" y="40" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ink)">${Math.round(v*100)}%</text></svg><b>${label}</b><small>${sub}</small></div>`;
+}
+function matrixHTML(){
+  const ks = S.clusters.slice(0, 8); if (ks.length < 2) return `<div class="empty">${t("needTwo")}</div>`;
+  const cnt = (a, b) => crossLinks().filter(l => { const x = clusterOf(l.from), y = clusterOf(l.to); return (x===a&&y===b)||(x===b&&y===a); }).length;
+  const rows = ks.map(a => ks.map(b => a.id === b.id ? null : cnt(a.id, b.id)));
+  let mx = 1; rows.flat().forEach(v => { if (v > mx) mx = v; });
+  const nm = k => esc(trunc(k.name, 8));
+  return `<table class="mx"><tr><th></th>${ks.map(k => `<th style="color:${k.color}">${nm(k)}</th>`).join("")}</tr>` +
+    ks.map((a, i) => `<tr><th style="color:${a.color}">${nm(a)}</th>${rows[i].map(v => v === null ? `<td class="self"></td>` : `<td style="background:rgba(179,71,138,${v ? (0.18 + 0.6*v/mx).toFixed(2) : 0.05})">${v || "·"}</td>`).join("")}</tr>`).join("") + `</table>`;
+}
+function dashboardHTML(){
+  const n = S.concepts.length; if (!n) return `<div class="empty">${t("dashNone")}</div>`;
+  const deg = degrees();
+  const clustered = S.concepts.filter(c => K_(c.cluster)).length / n;
+  const connected = S.concepts.filter(c => deg[c.id] > 0).length / n;
+  const pairs = S.clusters.length * (S.clusters.length - 1) / 2;
+  const cross = pairs ? (pairs - gapPairs().length) / pairs : 0;
+  const withEx = S.concepts.filter(c => exOf(c.id).length).length / n;
+  const size = Math.min(1, n / 15);
+  const top = [...S.concepts].sort((a,b) => deg[b.id] - deg[a.id]).slice(0, 8), mx = Math.max(1, ...top.map(c => deg[c.id]));
+  const unsortedN = S.concepts.filter(c => !K_(c.cluster)).length;
+  return `
+  <div class="rings">${ring(size, t("rConcepts"), n+" / ~15")}${ring(clustered, t("rClustered"), t("rClusteredSub"))}${ring(connected, t("rConn"), t("rConnSub"))}${ring(cross, t("rCross"), t("rCrossSub"))}${ring(withEx, t("rEx"), t("rExSub"))}</div>
+  <h3>${t("mostConn")}</h3>
+  ${top.map(c => `<div class="bar"><span title="${esc(c.label)}">${esc(trunc(c.label, 24))}</span><div class="tr"><i style="width:${deg[c.id]/mx*100}%;background:${colorOf(c)}"></i></div><em>${deg[c.id]}</em></div>`).join("")}
+  <h3>${t("balance")}</h3>
+  <div class="sbar">${S.clusters.map(k => `<i title="${esc(k.name)}" style="flex:${S.concepts.filter(c=>c.cluster===k.id).length};background:${k.color}"></i>`).join("")}${unsortedN ? `<i title="${t("unsorted")}" style="flex:${unsortedN};background:#7a808a"></i>` : ""}</div>
+  <div class="leg">${S.clusters.map(k => `<span style="--c:${k.color}">${esc(k.name)} (${S.concepts.filter(c=>c.cluster===k.id).length})</span>`).join("")}${unsortedN ? `<span style="--c:#7a808a">${t("unsorted")} (${unsortedN})</span>` : ""}</div>
+  <h3>${t("heat")}</h3>${matrixHTML()}`;
+}
+
+function step6(){
+  const rep = analyze();
+  return `
+  ${h2(6)}
+  <p class="hint">${t("s6sub")}</p>
+  ${dashboardHTML()}
+  <h3>${t("findings")}</h3>
+  <div class="rep">${rep.map(r => `<div class="it ${r.t}"><div class="d"></div><div><b>${esc(r.title)}</b><span>${r.detail}</span></div></div>`).join("")}</div>
+  <h3>${t("allProps")}</h3>
+  ${S.links.length ? `<ul class="list">${S.links.map(l=>`<li><span class="grow prop ${isCross(l)?"cross":""}"><b>${esc(C_(l.from)?.label)}</b> <i>— ${esc(l.phrase)} →</i> <b>${esc(C_(l.to)?.label)}</b></span>${isCross(l)?`<span class="badge">${t("crossTag")}</span>`:""}</li>`).join("")}</ul>` : `<div class="empty">${t("noneDot")}</div>`}
+  <h3>${t("exportH")}</h3>
+  <div class="btns">
+    <button class="primary" data-act="exp-png">${t("png")}</button>
+    <button data-act="exp-svg">${t("svgB")}</button>
+    <button data-act="exp-md">${t("mdOut")}</button>
+    <button data-act="copy-md">${t("copyOut")}</button>
+    <button data-act="exp-json">${t("jsonB")}</button>
+  </div>
+  <div class="btns"><button data-step="5">${t("back")}</button><button data-step="1">${t("revise")}</button></div>`;
+}
+
+/* ---------- link form helpers ---------- */
+function fillTo(){
+  const f = $("#f-link"); if (!f) return;
+  const cross = f.dataset.cross === "1";
+  const fromId = f.from.value, fc = clusterOf(fromId);
+  const cands = S.concepts.filter(c => c.id !== fromId && (cross ? c.cluster !== fc : c.cluster === fc));
+  f.to.innerHTML = cands.length ? groupedOptions(cands) : "";
+  $("#lhint").textContent = cands.length ? "" : (cross ? t("noOtherCl") : t("noOther"));
+}
+function gapPairs(){
+  const out = [];
+  for (let i = 0; i < S.clusters.length; i++) for (let j = i + 1; j < S.clusters.length; j++){
+    const a = S.clusters[i].id, b = S.clusters[j].id;
+    const has = crossLinks().some(l => { const x = clusterOf(l.from), y = clusterOf(l.to); return (x===a&&y===b)||(x===b&&y===a); });
+    if (!has) out.push([S.clusters[i].name, S.clusters[j].name]);
+  }
+  return out;
+}
+const uncoveredPairs = () => gapPairs().slice(0, 8);
+
+/* ---------- analysis ---------- */
+function analyze(){
+  const out = [], n = S.concepts.length;
+  const add = (tp, title, detail) => out.push({t: tp, title, detail});
+  if (!S.focus.trim()) add("warn", t("aNoFocus"), t("aNoFocusD"));
+  if (n < 8) add("info", t("aFew", n), t("aFewD"));
+  else if (n > 25) add("warn", t("aMany", n), t("aManyD"));
+  else add("good", t("aOk", n), t("aOkD"));
+
+  const unsorted = S.concepts.filter(c => !K_(c.cluster));
+  if (unsorted.length) add("warn", t("aUnsorted", unsorted.length), esc(unsorted.map(c=>c.label).join(", ")));
+  else if (n) add("good", t("aAllCl"), "");
+
+  const roots = S.concepts.filter(c => c.level === 1 && K_(c.cluster));
+  if (S.clusters.length && !roots.length) add("warn", t("aNoRoot"), t("aNoRootD"));
+
+  const deg = degrees();
+  const orphans = S.concepts.filter(c => deg[c.id] === 0);
+  if (orphans.length && S.links.length) add("warn", t("aOrph", orphans.length), esc(orphans.map(c=>c.label).join(", ")) + t("aOrphD"));
+  else if (!S.links.length && n) add("warn", t("aNoProp"), t("aNoPropD"));
+  else if (n) add("good", t("aNoOrph"), "");
+
+  const frag = [];
+  S.clusters.forEach(k => {
+    const ids = S.concepts.filter(c => c.cluster === k.id).map(c => c.id);
+    if (ids.length < 2) return;
+    const par = Object.fromEntries(ids.map(i => [i, i]));
+    const find = x => par[x] === x ? x : (par[x] = find(par[x]));
+    withinLinks().forEach(l => { if (par[l.from] && par[l.to]) par[find(l.from)] = find(l.to); });
+    const comps = new Set(ids.map(find)).size;
+    if (comps > 1) frag.push(t("aPieces", k.name, comps));
+  });
+  if (frag.length) add("warn", t("aFrag"), esc(frag.join("; ")));
+
+  const cl = crossLinks();
+  if (S.clusters.length >= 2){
+    if (!cl.length) add("warn", t("aNoCross"), t("aNoCrossD"));
+    else {
+      const gaps = gapPairs();
+      add(gaps.length ? "info" : "good", t("aCrossN", cl.length), gaps.length ? t("aGaps") + esc(gaps.slice(0,8).map(g=>g.join(" ↔ ")).join("; ")) : t("aAllConn"));
+    }
+  }
+
+  const vague = S.links.filter(l => /^(is|are|has|have|of|and|with|to|-|–|—|是|有|的|和|與|跟)$/i.test(l.phrase.trim()));
+  if (vague.length) add("warn", t("aVague", vague.length), t("aVagueD") + esc(vague.map(l=>`${C_(l.from)?.label} ${l.phrase} ${C_(l.to)?.label}`).join("; ")));
+
+  const hubs = [...S.concepts].filter(c => deg[c.id] >= 2).sort((a,b) => deg[b.id]-deg[a.id]).slice(0,3);
+  if (hubs.length) add("info", t("aHubs"), esc(hubs.map(c => t("aHub", c.label, deg[c.id])).join(lang === "zh" ? "、" : ", ")) + t("aHubsD"));
+
+  const noEx = S.concepts.filter(c => !exOf(c.id).length && c.level >= 3);
+  if (S.examples.length === 0 && n) add("warn", t("aNoEx"), t("aNoExD"));
+  else if (noEx.length) add("info", t("aSomeNoEx", noEx.length), esc(noEx.map(c=>c.label).join(", ")));
+  else if (n) add("good", t("aAllEx"), "");
+  return out;
+}
+
+/* ---------- map layout & rendering ---------- */
+const GAP = 24, NODE_H = 34;
+let AUTO = {}, VB = null, dragging = null;
+
+const exW = e => Math.min(measure(trunc(e.text, 18), 12) + 22, 190);
+function sizeOf(c){
+  const w = Math.min(measure(trunc(c.label, 26), 14, c.level === 1) + 30, 230);
+  const slot = Math.max(w, ...exOf(c.id).map(exW));
+  return {w, h: NODE_H, slot};
+}
+function layout(){
+  AUTO = {};
+  const blocks = [];
+  const un = S.concepts.filter(c => !K_(c.cluster)).sort((a,b) => b.rank - a.rank);
+  if (un.length){ const rows = []; for (let i = 0; i < un.length; i += 4) rows.push(un.slice(i, i+4)); blocks.push(rows); }
+  S.clusters.forEach(k => {
+    const items = S.concepts.filter(c => c.cluster === k.id);
+    const rows = [1,2,3,4].map(l => items.filter(c => c.level === l).sort((a,b) => b.rank - a.rank)).filter(r => r.length);
+    if (rows.length) blocks.push(rows);
+  });
+  let x0 = 0;
+  blocks.forEach(rows => {
+    const widths = rows.map(r => r.reduce((a,c) => a + sizeOf(c).slot, 0) + GAP * (r.length - 1));
+    const W = Math.max(170, ...widths);
+    let y = 54;
+    rows.forEach((r, i) => {
+      const exMax = Math.max(0, ...r.map(c => exOf(c.id).length));
+      let x = x0 + (W - widths[i]) / 2;
+      r.forEach(c => { const s = sizeOf(c); AUTO[c.id] = {x: x + s.slot/2, y: y + NODE_H/2}; x += s.slot + GAP; });
+      y += NODE_H + exMax * 28 + 66;
+    });
+    x0 += W + 80;
+  });
+}
+const P = c => c.px != null ? {x: c.px, y: c.py} : (AUTO[c.id] || {x:0,y:0});
+
+function palette(){
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  return {bg:g("--bg"), node:g("--node"), ink:g("--ink"), muted:g("--muted"), cross:g("--cross"), line:g("--muted")};
+}
+const FONT = 'system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+function renderMap(keepVB){
+  const svg = $("#map");
+  if (selected && !C_(selected)) selected = null;
+  layout();
+  const C = palette();
+  if (!S.concepts.length){
+    svg.setAttribute("viewBox", "0 0 600 380");
+    svg.innerHTML = `<g stroke="${C.line}" stroke-width="3" fill="none"><path d="M300 98L190 170M300 98V170M300 98L410 170"/></g>
+      <ellipse cx="300" cy="76" rx="52" ry="32" fill="#4aa0ff" stroke="#1b4f9c" stroke-width="3"/>
+      <ellipse cx="190" cy="190" rx="48" ry="30" fill="#ffb84d" stroke="#a8650a" stroke-width="3"/>
+      <ellipse cx="300" cy="190" rx="48" ry="30" fill="#5fd08f" stroke="#1d7a4a" stroke-width="3"/>
+      <ellipse cx="410" cy="190" rx="48" ry="30" fill="#b37cf0" stroke="#6a3aa8" stroke-width="3"/>
+      <g stroke="#f2b01e" stroke-width="4" stroke-linecap="round"><path d="M226 56l-14-14M242 44l-4-18M212 70l-18-6"/></g>
+      <text x="300" y="282" text-anchor="middle" fill="${C.ink}" font-family="${FONT}" font-size="26" font-weight="700">${t("emptyMap1")}</text>
+      <text x="300" y="312" text-anchor="middle" fill="${C.muted}" font-family="${FONT}" font-size="15">${t("emptyMap2")}</text>
+      <g transform="translate(528 292)"><circle r="22" fill="#ffd54a" stroke="#c99a10" stroke-width="3"/><rect x="-9" y="20" width="18" height="12" rx="3" fill="#8a96a8"/><path d="M-7 -4l7 10 7-10" stroke="#c99a10" stroke-width="2.5" fill="none"/></g>`;
+    VB = null; return;
+  }
+  const nb = new Set();
+  if (selected) S.links.forEach(l => { if (l.from === selected) nb.add(l.to); if (l.to === selected) nb.add(l.from); });
+  const dimC = id => selected && id !== selected && !nb.has(id);
+
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  const grow = (x1, y1, x2, y2) => { minX = Math.min(minX,x1); minY = Math.min(minY,y1); maxX = Math.max(maxX,x2); maxY = Math.max(maxY,y2); };
+  const rect = {}, exRects = [];
+  S.concepts.forEach(c => {
+    const p = P(c), s = sizeOf(c);
+    rect[c.id] = {x: p.x - s.w/2, y: p.y - s.h/2, w: s.w, h: s.h};
+    grow(p.x - s.w/2, p.y - s.h/2, p.x + s.w/2 + 8, p.y + s.h/2);
+    exOf(c.id).forEach((e, k) => {
+      const w = exW(e), cy = p.y + NODE_H/2 + 22 + k*28;
+      exRects.push({e, c, cx: p.x, cy, w, h: 22});
+      grow(p.x - w/2, cy - 11, p.x + w/2, cy + 11);
+    });
+  });
+
+  let hulls = "";
+  S.clusters.forEach(k => {
+    const mem = S.concepts.filter(c => c.cluster === k.id); if (!mem.length) return;
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+    mem.forEach(c => { const r = rect[c.id]; x1 = Math.min(x1, r.x); y1 = Math.min(y1, r.y); x2 = Math.max(x2, r.x + r.w + 8); y2 = Math.max(y2, r.y + r.h); });
+    exRects.filter(r => r.c.cluster === k.id).forEach(r => { x1 = Math.min(x1, r.cx - r.w/2); x2 = Math.max(x2, r.cx + r.w/2); y2 = Math.max(y2, r.cy + 11); });
+    x1 -= 18; x2 += 18; y1 -= 32; y2 += 16;
+    grow(x1, y1, x2, y2);
+    hulls += `<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="14" fill="${k.color}" fill-opacity=".10" stroke="${k.color}" stroke-opacity=".55"/>` +
+             `<text x="${x1+12}" y="${y1+18}" font-size="12" font-weight="700" fill="${k.color}" font-family="${FONT}">${esc(trunc(k.name, 30))}</text>`;
+  });
+
+  const pairCount = {};
+  let edges = "", labels = "";
+  S.links.forEach(l => {
+    const a = C_(l.from), b = C_(l.to); if (!a || !b) return;
+    const pa = P(a), pb = P(b), cross = isCross(l);
+    const op = selected && l.from !== selected && l.to !== selected ? 0.12 : 1;
+    const key = [l.from, l.to].sort().join("|"); const idx = pairCount[key] = (pairCount[key] ?? -1) + 1;
+    const mx = (pa.x+pb.x)/2, my = (pa.y+pb.y)/2, dx = pb.x-pa.x, dy = pb.y-pa.y, dist = Math.hypot(dx,dy) || 1;
+    const off = (cross ? Math.min(60, dist*0.18) : 0) + idx*34;
+    const cp = {x: mx - dy/dist*off, y: my + dx/dist*off};
+    const s = edgePt(a, cp), e = edgePt(b, cp);
+    const col = cross ? C.cross : C.line;
+    edges += `<path opacity="${op}" d="M${s.x} ${s.y} Q${cp.x} ${cp.y} ${e.x} ${e.y}" fill="none" stroke="${col}" stroke-width="1.6" ${cross?'stroke-dasharray="6 4"':""} marker-end="url(#${cross?"ac":"an"})"/>`;
+    const lx = .25*s.x + .5*cp.x + .25*e.x, ly = .25*s.y + .5*cp.y + .25*e.y, tx = trunc(l.phrase, 26), w = measure(tx, 12) + 12;
+    grow(lx - w/2, ly - 9, lx + w/2, ly + 9);
+    labels += `<g opacity="${op}"><rect x="${lx-w/2}" y="${ly-9}" width="${w}" height="18" rx="9" fill="${C.bg}" stroke="${col}" stroke-opacity=".5"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12" fill="${col}" font-family="${FONT}"><title>${esc(l.phrase)}</title>${esc(tx)}</text></g>`;
+  });
+
+  let nodes = "", exs = "";
+  S.concepts.forEach(c => {
+    const r = rect[c.id], col = colorOf(c), sw = (c.level === 1 ? 3 : 2) + (c.id === selected ? 1.5 : 0);
+    nodes += `<g data-node="${c.id}" opacity="${dimC(c.id) ? 0.28 : 1}"><rect filter="url(#sh)" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12" fill="${C.node}" stroke="${col}" stroke-width="${sw}"/>` +
+      `<text x="${r.x+r.w/2}" y="${r.y+r.h/2+5}" text-anchor="middle" font-size="14" font-weight="${c.level===1?700:500}" fill="${C.ink}" font-family="${FONT}"><title>${esc(c.label)}</title>${esc(trunc(c.label,26))}</text>` +
+      `<circle data-handle="${c.id}" cx="${r.x+r.w}" cy="${r.y+r.h/2}" r="6" fill="${col}" stroke="${C.bg}" stroke-width="2" style="cursor:crosshair"><title>${esc(t("mapHint"))}</title></circle></g>`;
+  });
+  exRects.forEach(r => {
+    const col = colorOf(r.c), top = P(r.c).y + NODE_H/2;
+    exs += `<g opacity="${dimC(r.c.id) ? 0.28 : 1}"><line x1="${r.cx}" y1="${r.cy - 11 - (r.cy - 11 - top > 20 ? 14 : 0)}" x2="${r.cx}" y2="${r.cy-11}" stroke="${col}" stroke-dasharray="2 3"/>` +
+      `<ellipse cx="${r.cx}" cy="${r.cy}" rx="${r.w/2}" ry="11" fill="${C.bg}" stroke="${col}" stroke-dasharray="3 3"/>` +
+      `<text x="${r.cx}" y="${r.cy+4}" text-anchor="middle" font-size="12" font-style="italic" fill="${C.muted}" font-family="${FONT}"><title>${esc(r.e.text)}</title>${esc(trunc(r.e.text,18))}</text></g>`;
+  });
+
+  if (!keepVB || !VB){ VB = {x: minX-24, y: minY-24, w: Math.max(200, maxX-minX+48), h: Math.max(120, maxY-minY+48)}; }
+  svg.setAttribute("viewBox", `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  svg.innerHTML = `<defs>
+    <filter id="sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#1b3a66" flood-opacity=".22"/></filter>
+    <marker id="an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.line}"/></marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.cross}"/></marker></defs>
+    <rect x="${VB.x - 4000}" y="${VB.y - 4000}" width="${VB.w + 8000}" height="${VB.h + 8000}" fill="${C.bg}"/>${hulls}${exs}${edges}${nodes}${labels}`;
+}
+function edgePt(c, target){
+  const p = P(c), s = sizeOf(c), dx = target.x - p.x, dy = target.y - p.y;
+  if (!dx && !dy) return p;
+  const k = Math.min((s.w/2 + 3) / (Math.abs(dx) || 1e-9), (s.h/2 + 3) / (Math.abs(dy) || 1e-9));
+  return {x: p.x + dx*k, y: p.y + dy*k};
+}
+
+/* ---------- canvas interactions ---------- */
+const svgEl = $("#map");
+function svgPoint(e){ const pt = svgEl.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svgEl.getScreenCTM().inverse()); }
+let raf = 0, tmp = null;
+
+svgEl.addEventListener("pointerdown", e => {
+  const h = e.target.closest("[data-handle]"), g = e.target.closest("[data-node]");
+  if (h){
+    const c = C_(h.dataset.handle), p = P(c), s = sizeOf(c);
+    dragging = {mode: "link", id: c.id};
+    tmp = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    const set = (k, v) => tmp.setAttribute(k, v);
+    set("x1", p.x + s.w/2); set("y1", p.y); set("x2", p.x + s.w/2); set("y2", p.y);
+    set("stroke", palette().cross); set("stroke-width", "2"); set("stroke-dasharray", "5 4");
+    svgEl.appendChild(tmp);
+  } else if (g){
+    const c = C_(g.dataset.node), p = svgPoint(e), cp = P(c);
+    dragging = {mode: "node", id: c.id, dx: p.x - cp.x, dy: p.y - cp.y, moved: false};
+  } else {
+    dragging = {mode: "pan", sx: e.clientX, sy: e.clientY, vb: VB && {...VB}, moved: false};
+  }
+  svgEl.setPointerCapture(e.pointerId);
+});
+svgEl.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  if (dragging.mode === "link"){ const p = svgPoint(e); tmp.setAttribute("x2", p.x); tmp.setAttribute("y2", p.y); }
+  else if (dragging.mode === "pan"){
+    if (!dragging.vb) return;
+    const k = svgEl.getScreenCTM().a;
+    VB.x = dragging.vb.x - (e.clientX - dragging.sx) / k; VB.y = dragging.vb.y - (e.clientY - dragging.sy) / k;
+    dragging.moved = true; svgEl.setAttribute("viewBox", `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  } else {
+    const c = C_(dragging.id), p = svgPoint(e);
+    const nx = Math.round(p.x - dragging.dx), ny = Math.round(p.y - dragging.dy), cp = P(c);
+    if (!dragging.moved && Math.hypot(nx - cp.x, ny - cp.y) < 4) return;
+    c.px = nx; c.py = ny; dragging.moved = true;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderMap(true); });
+  }
+});
+/* double-click / double-tap: detected here because re-rendering on the first click swallows the native dblclick */
+let lastTap = null;
+function tapped(id, e){
+  const now = Date.now(), twice = lastTap && lastTap.id === id && now - lastTap.at < 450 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24;
+  lastTap = twice ? null : {id, at: now, x: e.clientX, y: e.clientY};
+  if (twice){ const p = svgPoint(e); setTimeout(() => editAt(id, p), 0); }
+  return twice;
+}
+async function editAt(id, p){
+  if (id){
+    const c = C_(id); if (!c) return;
+    const v = await ask(t("pRename"), c.label);
+    if (v && v.trim()){ c.label = v.trim(); save(); renderAll(); }
+  } else {
+    const v = await ask(t("pNew"));
+    if (v && addConcept(v)){ const c = S.concepts[S.concepts.length - 1]; c.px = Math.round(p.x); c.py = Math.round(p.y); save(); renderAll(); }
+  }
+}
+const endDrag = async e => {
+  if (!dragging) return;
+  const d = dragging; dragging = null;
+  if (d.mode === "link"){
+    tmp?.remove(); tmp = null;
+    const tg = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-node]"), to = tg?.dataset.node;
+    if (to && to !== d.id){
+      const ph = await ask(t("pLink", C_(d.id).label, C_(to).label), t("pLinkDef"));
+      if (ph && ph.trim()){ S.links.push({id: uid(), from: d.id, to, phrase: ph.trim()}); save(); renderAll(); }
+    }
+  } else if (d.mode === "node"){
+    if (d.moved){ save(); renderMap(false); }
+    else if (!(e.type === "pointerup" && tapped(d.id, e))){ selected = selected === d.id ? null : d.id; renderMap(true); }
+  } else {
+    if (!d.moved && e.type === "pointerup") tapped(null, e);
+    if (!d.moved && selected) selected = null;
+    if (VB) renderMap(true);
+  }
+};
+svgEl.addEventListener("pointerup", endDrag);
+svgEl.addEventListener("pointercancel", endDrag);
+svgEl.addEventListener("wheel", e => {
+  if (!VB) return; e.preventDefault();
+  const p = svgPoint(e), f = e.deltaY < 0 ? 0.88 : 1.14;
+  VB = {x: p.x - (p.x - VB.x) * f, y: p.y - (p.y - VB.y) * f, w: VB.w * f, h: VB.h * f};
+  renderMap(true);
+}, {passive: false});
+svgEl.addEventListener("contextmenu", e => {
+  const g = e.target.closest("[data-node]"); if (!g) return;
+  e.preventDefault();
+  const c = C_(g.dataset.node);
+  if (confirm(t("pDel", c.label))){ delConcept(c.id); save(); renderAll(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Delete" || !selected || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const c = C_(selected);
+  if (c && confirm(t("pDel", c.label))){ delConcept(c.id); save(); renderAll(); }
+});
+
+/* ---------- state mutations ---------- */
+function addConcept(label){
+  label = label.trim(); if (!label) return false;
+  if (S.concepts.some(c => c.label.toLowerCase() === label.toLowerCase())) return false;
+  S.concepts.push({id: uid(), label, rank: 3, cluster: null, level: 2});
+  return true;
+}
+function delConcept(id){
+  S.concepts = S.concepts.filter(c => c.id !== id);
+  S.links = S.links.filter(l => l.from !== id && l.to !== id);
+  S.examples = S.examples.filter(e => e.concept !== id);
+  if (selected === id) selected = null;
+}
+
+/* ---------- panel events ---------- */
+const panel = $("#panel");
+panel.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, d = new FormData(f);
+  if (f.id === "f-concept"){ addConcept(d.get("label")); save(); renderAll(); $("#f-concept input").focus(); }
+  else if (f.id === "f-cluster"){
+    const name = String(d.get("name")).trim(); if (!name) return;
+    S.clusters.push({id: uid(), name, color: PALETTE[S.clusters.length % PALETTE.length]});
+    save(); renderAll(); $("#f-cluster input").focus();
+  } else if (f.id === "f-link"){
+    const from = d.get("from"), to = d.get("to"), phrase = String(d.get("phrase")).trim();
+    if (!from || !to || !phrase) return;
+    if (!S.links.some(l => l.from === from && l.to === to && l.phrase === phrase)) S.links.push({id: uid(), from, to, phrase});
+    const keep = from; save(); renderAll(); const nf = $("#f-link"); if (nf){ nf.from.value = keep; fillTo(); nf.phrase.focus(); }
+  } else if (f.id === "f-example"){
+    const text = String(d.get("text")).trim(); if (!text) return;
+    S.examples.push({id: uid(), concept: d.get("concept"), text});
+    const keep = d.get("concept"); save(); renderAll(); const nf = $("#f-example"); nf.concept.value = keep; nf.text.focus();
+  }
+});
+panel.addEventListener("input", e => { if (e.target.id === "focus"){ S.focus = e.target.value; save(); renderHeader(); } });
+panel.addEventListener("change", e => {
+  const el = e.target;
+  if (el.closest("#f-link") && el.name === "from"){ fillTo(); return; }
+  const f = el.dataset.f; if (!f) return;
+  if (el.dataset.cid){
+    const c = C_(el.dataset.cid); if (!c) return;
+    if (f === "label"){ const v = el.value.trim(); if (v) c.label = v; }
+    else if (f === "level") c.level = +el.value;
+    else if (f === "cluster"){ c.cluster = el.value || null; }
+    save(); renderAll();
+  } else if (el.dataset.kid){
+    const k = K_(el.dataset.kid); if (!k) return;
+    if (f === "cname" && el.value.trim()) k.name = el.value.trim();
+    else if (f === "ccolor") k.color = el.value;
+    save(); renderMap(true);
+  }
+});
+panel.addEventListener("dragstart", e => { const ch = e.target.closest(".chip"); if (ch){ e.dataTransfer.setData("text/plain", ch.dataset.cid); e.dataTransfer.effectAllowed = "move"; } });
+panel.addEventListener("dragover", e => { const l = e.target.closest(".lane"); if (l){ e.preventDefault(); l.classList.add("over"); } });
+panel.addEventListener("dragleave", e => { e.target.closest?.(".lane")?.classList.remove("over"); });
+panel.addEventListener("drop", e => {
+  const l = e.target.closest(".lane"); if (!l) return;
+  e.preventDefault();
+  const c = C_(e.dataTransfer.getData("text/plain"));
+  if (c){ c.cluster = l.dataset.lane || null; save(); renderAll(); }
+});
+
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip){ const c = C_(chip.dataset.cid); if (c){ c.level = c.level % 4 + 1; save(); renderAll(); } return; }
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.step){ S.step = +b.dataset.step; save(); renderAll(); $("#panel").scrollTop = 0; return; }
+  const a = b.dataset.act; if (!a) return;
+  if (a === "del-concept"){ delConcept(b.dataset.cid); }
+  else if (a === "rank"){ const c = C_(b.dataset.cid); if (c) c.rank = +b.dataset.v; }
+  else if (a === "del-cluster"){ const id = b.dataset.kid; S.clusters = S.clusters.filter(k => k.id !== id); S.concepts.forEach(c => { if (c.cluster === id) c.cluster = null; }); }
+  else if (a === "del-link"){ S.links = S.links.filter(l => l.id !== b.dataset.lid); }
+  else if (a === "del-ex"){ S.examples = S.examples.filter(x => x.id !== b.dataset.eid); }
+  else if (a === "dump"){ $("#dump").value.split(/[\n,，、;；]+/).forEach(addConcept); }
+  else if (a === "suggest-levels"){ S.concepts.forEach(c => { c.level = c.rank >= 5 ? 1 : c.rank === 4 ? 2 : c.rank === 3 ? 3 : 4; }); }
+  else if (a === "exp-json") return download(JSON.stringify(S, null, 2), "concept-map.json", "application/json");
+  else if (a === "exp-md") return download(toMarkdown(), "concept-map.md", "text/markdown");
+  else if (a === "copy-md"){ try { navigator.clipboard.writeText(toMarkdown()); b.textContent = t("copied"); } catch(_){ b.textContent = t("copyFail"); } return; }
+  else if (a === "exp-svg") return download(svgString(), "concept-map.svg", "image/svg+xml");
+  else if (a === "exp-png") return exportPNG();
+  save(); renderAll();
+});
+
+$("#b-lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; try { localStorage.setItem(LKEY, lang); } catch(_){} applyStatic(); renderAll(); };
+$("#b-auto").onclick = () => { S.concepts.forEach(c => { delete c.px; delete c.py; }); VB = null; save(); renderMap(false); };
+$("#b-fit").onclick = () => { VB = null; renderMap(false); };
+$("#b-focus").onclick = () => { document.body.classList.toggle("focus"); VB = null; renderMap(false); };
+$("#b-new").onclick = () => { if (confirm(t("pNewMap"))){ S = blank(); VB = null; selected = null; save(); renderAll(); } };
+$("#b-import").onclick = () => $("#file").click();
+$("#file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); if (!j.concepts) throw 0; S = Object.assign(blank(), j); VB = null; selected = null; save(); renderAll(); } catch(_){ alert(t("pBad")); } };
+  r.readAsText(f); e.target.value = "";
+};
+$("#b-sample").onclick = () => openSamples();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => renderMap(true));
+
+/* ---------- export ---------- */
+function download(data, name, type){
+  const blob = data instanceof Blob ? data : new Blob([data], {type});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function svgString(){
+  const s = $("#map").cloneNode(true), vb = s.viewBox.baseVal;
+  s.setAttribute("xmlns", "http://www.w3.org/2000/svg"); s.setAttribute("width", vb.width); s.setAttribute("height", vb.height);
+  return new XMLSerializer().serializeToString(s);
+}
+function exportPNG(){
+  const vb = $("#map").viewBox.baseVal, url = URL.createObjectURL(new Blob([svgString()], {type: "image/svg+xml"})), img = new Image();
+  img.onload = () => {
+    const cv = document.createElement("canvas"); cv.width = vb.width * 2; cv.height = vb.height * 2;
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    cv.toBlob(b => download(b, "concept-map.png")); URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+function toMarkdown(){
+  const Ln = [t("mdTitle"), ``, `${t("mdFocus")} ${S.focus || t("mdNone")}`, ``];
+  const prop = l => `- **${C_(l.from)?.label}** — ${l.phrase} → **${C_(l.to)?.label}**`;
+  S.clusters.forEach(k => {
+    Ln.push(`## ${k.name}`);
+    S.concepts.filter(c => c.cluster === k.id).sort((a,b) => a.level - b.level).forEach(c => Ln.push(`- [L${c.level}] ${c.label}` + (exOf(c.id).length ? ` — ${t("eg")} ${exOf(c.id).map(e => e.text).join("; ")}` : "")));
+    const ls = withinLinks().filter(l => clusterOf(l.from) === k.id);
+    if (ls.length){ Ln.push(``, t("mdProps")); ls.forEach(l => Ln.push(prop(l))); }
+    Ln.push(``);
+  });
+  const un = S.concepts.filter(c => !K_(c.cluster)); if (un.length){ Ln.push(t("mdUn"), ...un.map(c => `- ${c.label}`), ``); }
+  if (crossLinks().length){ Ln.push(t("mdCross"), ...crossLinks().map(prop), ``); }
+  Ln.push(t("mdRev"), ...analyze().map(r => `- (${r.t}) ${r.title}`));
+  return Ln.join("\n");
+}
+
+/* ---------- samples (follow the current language) ---------- */
+// concepts: [key, en, zh, cluster, level, rank] · links: [from, en, zh, to] · examples: [concept, en, zh]
+const SAMPLES = [
+  { title:["Why are students late?","學生為什麼會遲到？"], tag:["School management","校務經營"],
+    pos:{late:[500,260], loss:[500,100], morn:[220,260], sleep:[-30,180], work:[-30,340], bus:[780,260], dist:[1020,180], rain:[1020,340], bf:[220,480], pol:[500,480], start:[780,480]},
+    focus:["Why do students arrive late to school, and what can we do about it?", "為什麼學生會遲到？我們能做什麼？"],
+    clusters:[["P","Problem","問題"],["H","Home","家庭"],["T","Transport","交通"],["S","School","學校"]],
+    concepts:[["late","Late arrival","遲到","P",1,5],["loss","Learning loss","學習損失","P",2,3],
+   ["sleep","Sleep","睡眠","H",2,4],["morn","Morning routine","早晨流程","H",2,5],["work","Parent work schedule","家長工作時間","H",3,3],
+   ["dist","Distance to school","通學距離","T",2,4],["bus","Bus timetable","公車時刻表","T",2,4],["rain","Rainy weather","下雨天","T",3,2],
+   ["start","School start time","上課時間","S",2,4],["pol","Late policy","遲到規定","S",2,3],["bf","Breakfast program","早餐計畫","S",3,3]
+  ],
+    links:[["late","leads to","導致","loss"],
+      ["sleep","determines the pace of","決定節奏","morn"],
+      ["work","sets the time of","決定時間點","morn"],
+      ["dist","constrains","限制","bus"],
+      ["rain","delays","延誤","bus"],
+      ["start","defines lateness under","定義遲到","pol"],
+      ["morn","determines","決定","late"],
+      ["bus","causes","造成","late"],
+      ["start","must align with","必須配合","bus"],
+      ["bf","simplifies","簡化","morn"],
+      ["pol","aims to reduce","旨在減少","late"]],
+    examples:[["rain","Typhoon day: bus 40 min late","颱風天：公車晚 40 分鐘"],
+      ["work","Single parent leaves at 6:30","單親家長 6:30 出門"],
+      ["bf","Free breakfast at 7:30","7:30 免費早餐"],
+      ["pol","3 lates = call home","遲到 3 次＝電話聯絡家長"]]},
+
+  { title:["Helping students manage emotions","如何幫助學生管理情緒？"], tag:["Social-emotional learning (SEL)","社會情緒學習（SEL）"],
+    pos:{emo:[560,60], aware:[560,200], word:[430,360], calm:[750,360], listen:[-110,200], model:[120,200], lesson:[120,360], rule:[1230,200], safe:[1010,200], corner:[1010,360]},
+    focus:["How can we help students manage their emotions?","我們如何幫助學生管理情緒？"],
+    clusters:[["S","Student","學生"],["T","Teacher","教師"],["E","Environment","環境"]],
+    concepts:[["emo","Emotion management","情緒管理","S",1,5],["aware","Self-awareness","自我覺察","S",2,5],["word","Feeling words","情緒詞彙","S",3,4],["calm","Calming strategies","冷靜策略","S",3,4],
+      ["model","Teacher modeling","教師示範","T",2,4],["lesson","SEL lessons","SEL 課程","T",2,4],["listen","Listening","傾聽","T",3,3],
+      ["safe","Psychological safety","心理安全感","E",2,5],["corner","Calm corner","冷靜角","E",3,3],["rule","Class agreements","班級約定","E",3,3]],
+    links:[["emo","begins with","始於","aware"],["aware","is expressed through","透過其表達","word"],["emo","relies on","需要","calm"],
+      ["model","shows how to use","示範運用","lesson"],["listen","supports","支持","model"],
+      ["rule","builds","建立","safe"],["safe","is extended by","延伸為","corner"],
+      ["lesson","teaches","教導","word"],["corner","gives space to practice","提供練習空間給","calm"],["safe","encourages","鼓勵","aware"]],
+    examples:[["word","\"I feel frustrated\"","「我覺得很挫折」"],["calm","Three deep breaths","深呼吸三次"],["rule","No laughing at feelings","不嘲笑別人的感受"],["listen","5-minute morning circle","晨間圍圈 5 分鐘"]]},
+
+  { title:["How do plants make food?","植物如何製造養分？"], tag:["Science class","自然課"],
+    pos:{photo:[500,220], leaf:[500,400], chl:[730,400], light:[120,70], water:[120,220], co2:[120,370], root:[-100,220], sugar:[880,120], starch:[1110,120], o2:[880,310]},
+    focus:["How do plants make their own food?","植物如何製造自己需要的養分？"],
+    clusters:[["P","Process","作用"],["I","Raw materials","原料"],["O","Products","產物"]],
+    concepts:[["photo","Photosynthesis","光合作用","P",1,5],["leaf","Leaf","葉子","P",2,4],["chl","Chloroplast","葉綠體","P",3,5],
+      ["light","Sunlight","陽光","I",2,5],["water","Water","水","I",2,4],["co2","Carbon dioxide","二氧化碳","I",2,4],["root","Root","根","I",3,3],
+      ["sugar","Glucose","葡萄糖","O",2,5],["o2","Oxygen","氧氣","O",2,4],["starch","Starch","澱粉","O",3,3]],
+    links:[["photo","takes place in","發生於","leaf"],["leaf","contains","含有","chl"],["root","absorbs","吸收","water"],["sugar","is stored as","儲存為","starch"],
+      ["light","powers","提供能量給","photo"],["water","is used in","用於","photo"],["co2","is used in","用於","photo"],
+      ["photo","produces","製造","sugar"],["photo","releases","釋放","o2"]],
+    examples:[["starch","Sweet potato","地瓜"],["leaf","Banyan leaf","榕樹葉"],["o2","Bubbles on waterweed","水草冒出的氣泡"]]}
+];
+function sample(n = 0){
+  const d = SAMPLES[n], st = blank(), cl = {}, co = {};
+  st.focus = L(...d.focus);
+  d.clusters.forEach(([key,en,zh], i) => { const k = {id: uid(), name: L(en, zh), color: PALETTE[i]}; st.clusters.push(k); cl[key] = k.id; });
+  d.concepts.forEach(([key,en,zh,k,level,rank]) => { const c = {id: uid(), label: L(en, zh), rank, cluster: cl[k], level, px: d.pos[key][0], py: d.pos[key][1]}; co[key] = c.id; st.concepts.push(c); });
+  d.links.forEach(([a,en,zh,b]) => st.links.push({id: uid(), from: co[a], to: co[b], phrase: L(en, zh)}));
+  d.examples.forEach(([c,en,zh]) => st.examples.push({id: uid(), concept: co[c], text: L(en, zh)}));
+  st.step = 1; return st;
+}
+function openSamples(){
+  stopVoice();
+  $("#pick-list").innerHTML = SAMPLES.map((d, i) => `<button type="button" data-sample="${i}">${i + 1}. ${esc(L(...d.title))}<small>${esc(L(...d.tag))}</small></button>`).join("");
+  $("#pick").showModal();
+}
+$("#pick-no").onclick = () => $("#pick").close();
+$("#pick-list").onclick = e => {
+  const b = e.target.closest("[data-sample]"); if (!b) return;
+  if (S.concepts.length && !confirm(t("pSample"))) return;
+  S = sample(+b.dataset.sample); VB = null; selected = null; save(); renderAll(); $("#pick").close();
+};
+
+/* ---------- voice input (Web Speech API) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>';
+let voice = null, vtimer = 0;   // voice = {rec, btn}
+
+function voiceMsg(text){
+  const box = $("dialog[open] [role=status]") || $("#vmsg");
+  box.textContent = text; clearTimeout(vtimer); vtimer = setTimeout(() => box.textContent = "", 4000);
+}
+function setMic(btn, on){
+  btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on);
+  btn.title = on ? t("micStop") : t("mic"); btn.setAttribute("aria-label", btn.title);
+}
+function stopVoice(){
+  if (!voice) return;
+  const v = voice; voice = null;
+  setMic(v.btn, false); v.rec.onresult = v.rec.onerror = v.rec.onend = null; v.rec.abort();
+}
+function startVoice(el, btn){
+  stopVoice();
+  const rec = new SR(), multi = el.tagName === "TEXTAREA";
+  rec.lang = lang === "zh" ? "zh-TW" : "en-US";
+  rec.interimResults = true; rec.continuous = multi;
+  const base = multi && el.value.trim() ? el.value.replace(/\s+$/, "") + "\n" : "";
+  rec.onresult = e => {
+    const parts = [...e.results].map(r => r[0].transcript.trim().replace(/[。.]$/, "")).filter(Boolean);
+    if (!parts.length) return;
+    el.value = base + parts.join(multi ? "\n" : " ");
+    el.dispatchEvent(new Event("input", {bubbles: true}));
+    // inline name fields save on "change"
+    if (el.dataset.f && e.results[e.results.length - 1].isFinal) el.dispatchEvent(new Event("change", {bubbles: true}));
+  };
+  rec.onerror = e => {
+    if (e.error === "aborted") return;
+    voiceMsg(t(e.error === "not-allowed" || e.error === "service-not-allowed" ? "micDenied" : e.error === "no-speech" ? "micNone" : "micFail"));
+  };
+  rec.onend = () => { if (voice && voice.rec === rec){ voice = null; setMic(btn, false); } };
+  voice = {rec, btn}; setMic(btn, true);
+  try { rec.start(); } catch(_){ stopVoice(); voiceMsg(t("micFail")); }
+}
+function addMics(root){
+  if (!SR) return;   // browser without speech recognition: keep plain inputs
+  root.querySelectorAll('input[type=text]:not([data-novoice]), input:not([type]), textarea').forEach(el => {
+    if (el.parentElement.classList.contains("vwrap")){ setMic(el.nextElementSibling, false); return; }
+    const wrap = document.createElement("span"), btn = document.createElement("button");
+    wrap.className = "vwrap" + (el.classList.contains("grow") ? " grow" : "");
+    btn.type = "button"; btn.className = "mic"; btn.innerHTML = MIC_SVG; setMic(btn, false);
+    btn.onclick = () => { if (voice && voice.btn === btn) voice.rec.stop(); else startVoice(el, btn); };
+    el.replaceWith(wrap); wrap.append(el, btn);
+  });
+}
+
+/* ---------- text dialog (replaces prompt(), so it can take voice) ---------- */
+function ask(message, value = ""){
+  const dlg = $("#ask"), input = $("#ask-in");
+  if (dlg.open) return Promise.resolve(null);
+  stopVoice();
+  $("#ask-msg").textContent = message; input.value = value; $("#ask-note").textContent = "";
+  $("#ask-ok").textContent = t("ok"); $("#ask-no").textContent = t("cancel");
+  dlg.returnValue = ""; addMics(dlg); dlg.showModal(); input.select();
+  return new Promise(done => dlg.addEventListener("close", () => { stopVoice(); done(dlg.returnValue === "ok" ? input.value : null); }, {once: true}));
+}
+$("#ask-no").onclick = () => $("#ask").close("");
+
+/* ---------- one-click AI draft ---------- */
+const AKEY = "conceptMapLab.apiKey", AMODEL = "conceptMapLab.model.";
+const AI = {
+  gemini:{name:"Gemini", model:"gemini-3.8-flash"},
+  openai:{name:"OpenAI", model:"gpt-6.1-terra"},
+  claude:{name:"Claude", model:"claude-sonnet-5-6"}
+};
+const providerOf = k => k.startsWith("sk-ant-") ? "claude" : k.startsWith("sk-") ? "openai" : "gemini";
+/* API key, provider and model are shared with the First Principles tab (localStorage "fpe_ai"). */
+function shared(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem("fpe_ai")) || {}; } catch(_){}
+  s = {provider:"gemini", remember:true, ...s}; s.keys ||= {}; s.models ||= {};
+  try {                                   // move a key saved by the old standalone page
+    const old = localStorage.getItem(AKEY);
+    if (old){ const p = providerOf(old); if (s.remember && !Object.values(s.keys).some(Boolean)){ s.keys[p] = old; s.provider = p; putShared(s); } localStorage.removeItem(AKEY); }
+  } catch(_){}
+  return s;
+}
+function putShared(s){ try { localStorage.setItem("fpe_ai", JSON.stringify(s.remember ? s : {...s, keys:{}})); } catch(_){} }
+const sharedKey = s => s.keys[s.provider] || Object.values(s.keys).find(Boolean) || "";
+let aiRun = null;
+
+function aiPrompt(focus){
+  return `You build concept maps with Novak's five procedures. Focus question: ${JSON.stringify(focus)}
+Write every label in ${lang === "zh" ? "Traditional Chinese (Taiwan usage)" : "English"}.
+Reply with JSON only, no markdown:
+{"clusters":["name"],"concepts":[{"label":"noun or short phrase","rank":1-5,"cluster":"cluster name","level":1-4}],
+"links":[{"from":"concept label","to":"concept label","phrase":"linking words"}],"examples":[{"concept":"concept label","text":"concrete example"}]}
+Rules: 12-18 concepts in 3-4 clusters; level 1 is the most general; each link reads as a true sentence; link concepts inside every cluster and add 3-5 cross-links between clusters; 4-6 short examples.`;
+}
+async function aiCall(key, model, prompt, signal){
+  const p = providerOf(key);
+  const [url, headers, body] = {
+    gemini:() => [`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {"x-goog-api-key": key},
+      {contents:[{parts:[{text: prompt}]}], generationConfig:{responseMimeType:"application/json"}}],
+    openai:() => ["https://api.openai.com/v1/responses", {"Authorization": "Bearer " + key}, {model, input: prompt}],
+    claude:() => ["https://api.anthropic.com/v1/messages", {"x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
+      {model, max_tokens: 8000, messages:[{role:"user", content: prompt}]}]
+  }[p]();
+  let res;
+  try { res = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json", ...headers}, body: JSON.stringify(body), signal}); }
+  catch(e){ if (e.name === "AbortError") throw e; throw new Error(t("aiNet")); }
+  const j = await res.json().catch(() => null);
+  if (!res.ok){
+    const msg = j?.error?.message || String(res.status);
+    if (res.status === 401 || res.status === 403 || /api.?key/i.test(msg)) throw new Error(t("aiBadKey"));
+    if (res.status === 429) throw new Error(t("aiQuota"));
+    if (res.status === 404) throw new Error(t("aiNoModel"));
+    throw new Error(t("aiErr") + msg.slice(0, 200));
+  }
+  if (p === "gemini") return (j?.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
+  if (p === "openai") return (j?.output || []).flatMap(o => o.content || []).map(c => c.text || "").join("");
+  return (j?.content || []).map(c => c.text || "").join("");
+}
+function mapFromAI(text, focus){
+  let j;
+  try { j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); } catch(_){ throw new Error(t("aiBad")); }
+  const list = v => Array.isArray(v) ? v : [], str = v => typeof v === "string" ? v.trim() : "";
+  const num = (v, lo, hi, d) => Math.max(lo, Math.min(hi, Math.round(+v) || d));
+  const st = blank(), cl = new Map(), co = new Map();
+  st.focus = focus;
+  const clusterId = name => {
+    if (!name) return null;
+    if (!cl.has(name)){ const k = {id: uid(), name, color: PALETTE[st.clusters.length % PALETTE.length]}; st.clusters.push(k); cl.set(name, k.id); }
+    return cl.get(name);
+  };
+  list(j.clusters).forEach(n => clusterId(str(n)));
+  list(j.concepts).forEach(c => {
+    const label = str(c?.label); if (!label || co.has(label.toLowerCase())) return;
+    const x = {id: uid(), label, rank: num(c.rank, 1, 5, 3), cluster: clusterId(str(c.cluster)), level: num(c.level, 1, 4, 2)};
+    st.concepts.push(x); co.set(label.toLowerCase(), x.id);
+  });
+  if (st.concepts.length < 3) throw new Error(t("aiBad"));
+  const id = v => co.get(str(v).toLowerCase());
+  list(j.links).forEach(l => { const from = id(l?.from), to = id(l?.to), phrase = str(l?.phrase); if (from && to && from !== to && phrase) st.links.push({id: uid(), from, to, phrase}); });
+  list(j.examples).forEach(e => { const concept = id(e?.concept), tx = str(e?.text); if (concept && tx) st.examples.push({id: uid(), concept, text: tx}); });
+  st.step = 6;
+  return st;
+}
+function aiSync(){
+  const key = $("#ai-key").value.trim(), p = providerOf(key);
+  $("#ai-provider").textContent = key ? AI[p].name : "Gemini / OpenAI / Claude";
+  $("#ai-model").placeholder = key ? AI[p].model : "";
+}
+function aiBusy(on){
+  $("#ai-go").disabled = on; $("#ai-go").textContent = t(on ? "aiBusy" : "aiGo");
+  ["#ai-focus", "#ai-key", "#ai-model", "#ai-forget"].forEach(q => $(q).disabled = on);
+}
+$("#b-ai").onclick = () => {
+  stopVoice();
+  $("#ai-focus").value = S.focus || "";
+  const sh = shared(); $("#ai-key").value = sharedKey(sh); $("#ai-model").value = $("#ai-key").value ? sh.models[providerOf($("#ai-key").value)] || "" : "";
+  $("#ai-note").textContent = ""; aiBusy(false); aiSync(); addMics($("#ai")); $("#ai").showModal();
+};
+$("#ai-key").oninput = () => { $("#ai-model").value = ""; aiSync(); };
+$("#ai-no").onclick = () => $("#ai").close();
+$("#ai").addEventListener("close", () => { stopVoice(); aiRun?.abort(); });
+$("#ai-forget").onclick = () => {
+  const sh = shared(); delete sh.keys[providerOf($("#ai-key").value.trim())]; putShared(sh);
+  $("#ai-key").value = ""; $("#ai-model").value = ""; aiSync(); $("#ai-note").textContent = t("aiForgot");
+};
+$("#f-ai").onsubmit = async e => {
+  e.preventDefault(); stopVoice();
+  const focus = $("#ai-focus").value.trim(), key = $("#ai-key").value.trim(), custom = $("#ai-model").value.trim();
+  if (!focus || !key || aiRun) return;
+  if (S.concepts.length && !confirm(t("aiReplace"))) return;
+  const p = providerOf(key);
+  const sh = shared(); sh.keys[p] = key; sh.provider = p; if (custom) sh.models[p] = custom; else delete sh.models[p]; putShared(sh);
+  const run = aiRun = new AbortController(), timer = setTimeout(() => run.abort("timeout"), 120000);
+  $("#ai-note").textContent = ""; aiBusy(true);
+  try {
+    const st = mapFromAI(await aiCall(key, custom || AI[p].model, aiPrompt(focus), run.signal), focus);
+    if (run.signal.aborted) return;
+    S = st; VB = null; selected = null; save(); renderAll(); $("#ai").close();
+  } catch(err){
+    $("#ai-note").textContent = run.signal.aborted ? (run.signal.reason === "timeout" ? t("aiNet") : "") : err.message;
+  } finally {
+    clearTimeout(timer); if (aiRun === run){ aiRun = null; aiBusy(false); }
+  }
+};
+
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+shared();
+applyStatic();
+renderAll();
+</script>
+</body>
+</html>

@@ -128,9 +128,17 @@ button.mic.on{background:var(--bad);border-color:var(--bad);color:#fff;animation
 #autobar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:94vw;display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);z-index:19}
 .aitag{display:inline-block;font-size:12px;border:1px solid var(--warn);color:var(--warn);border-radius:99px;padding:0 8px;margin-bottom:6px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20}
+.apptabs{display:flex;gap:6px;padding:8px 16px 0;position:relative;z-index:6;border-bottom:3px solid #2b6be6}
+.apptabs a{flex:1;max-width:280px;text-align:center;padding:9px 8px;border-radius:12px 12px 0 0;text-decoration:none;color:inherit;background:rgba(127,140,160,.18);font-weight:600;font-size:15px;line-height:1.3}
+.apptabs a small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.apptabs a[aria-current]{background:#2b6be6;color:#fff}
 </style>
 </head>
 <body>
+<div class="apptabs" role="navigation" aria-label="工具分頁 Tools">
+  <a href="./" aria-current="page">第一原理分析<small>First Principles</small></a>
+  <a href="concept-map.html">概念圖<small>Concept Map</small></a>
+</div>
 <header>
   <div class="logo">
     <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6a18 18 0 0 0-10 33c2 1.5 3 3.5 3 6v2h14v-2c0-2.5 1-4.5 3-6A18 18 0 0 0 32 6z" fill="#ffd54a" stroke="#f5a800" stroke-width="2"/><rect x="25" y="49" width="14" height="5" rx="2" fill="#6b7a99"/><rect x="27" y="55" width="10" height="4" rx="2" fill="#4b5a78"/><path d="M26 22c1-4 4-6 7-6" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M10 12l-4-3M54 12l4-3M6 28H1M58 28h5" stroke="#f5a800" stroke-width="2.5" stroke-linecap="round"/></svg>
@@ -273,6 +281,7 @@ function load(){
 function save(){try{localStorage.setItem('fpe2',JSON.stringify(DB))}catch(e){}}
 function create(){const id=uid();DB.items[id]=blank();DB.cur=id;save()}
 const S=()=>DB.items[DB.cur];
+function shareLang(){try{localStorage.setItem('conceptMapLab.lang',DB.lang==='zh'?'zh':'en')}catch(e){}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const getPath=(o,p)=>p.split('.').reduce((a,k)=>a[k],o);
 function setPath(o,p,v){const k=p.split('.'),last=k.pop();let t=o;for(const x of k)t=t[x];t[last]=v}
@@ -626,6 +635,10 @@ const PROVIDERS={gemini:['Google Gemini','gemini-3.8-flash'],openai:['OpenAI','g
 let AI={provider:'gemini',keys:{},models:{},remember:true},running=null;
 try{Object.assign(AI,JSON.parse(localStorage.getItem('fpe_ai'))||{})}catch(e){}
 if(!PROVIDERS[AI.provider])AI.provider='gemini';
+try{const k=localStorage.getItem('conceptMapLab.apiKey');
+  if(k&&AI.remember){const p=k.startsWith('sk-ant-')?'claude':k.startsWith('sk-')?'openai':'gemini';
+    if(!Object.values(AI.keys).some(Boolean)){AI.keys[p]=k;AI.provider=p;localStorage.setItem('fpe_ai',JSON.stringify(AI))}}
+  localStorage.removeItem('conceptMapLab.apiKey')}catch(e){}
 function saveAI(){try{localStorage.setItem('fpe_ai',JSON.stringify(AI.remember?AI:{...AI,keys:{}}))}catch(e){}}
 
 function autoPanel(){
@@ -852,7 +865,7 @@ $('#del').onclick=()=>{
   if(ids.length)DB.cur=ids[0];else create();
   save();render()};
 $('#mode').onclick=()=>{const s=S();s.quick=!s.quick;if(!s.beliefs.length)s.beliefs.push(newBelief());touch();render()};
-$('#lang').onclick=()=>{DB.lang=DB.lang==='zh'?'en':'zh';document.documentElement.lang=DB.lang==='zh'?'zh-Hant':'en';save();render()};
+$('#lang').onclick=()=>{DB.lang=DB.lang==='zh'?'en':'zh';shareLang();document.documentElement.lang=DB.lang==='zh'?'zh-Hant':'en';save();render()};
 $('#bk').onclick=()=>download('first-principles-backup.json',JSON.stringify(DB,null,2),'application/json');
 $('#rs').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{
@@ -863,7 +876,11 @@ $('#file').onchange=e=>{
     catch(err){alert(tr('That file is not a valid backup.'))}});
   e.target.value=''};
 
-load();document.documentElement.lang=DB.lang==='zh'?'zh-Hant':'en';render();
+load();
+try{const l=localStorage.getItem('conceptMapLab.lang');if(l==='zh'||l==='en')DB.lang=l}catch(e){}
+shareLang();
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.documentElement.lang=DB.lang==='zh'?'zh-Hant':'en';render();
 </script>
 </body>
 </html>
