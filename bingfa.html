@@ -18,6 +18,7 @@ textarea{min-height:68px;resize:vertical}
 #tabs button{border-radius:12px 12px 0 0;border:0;padding:8px 2px;background:rgba(255,255,255,.1);color:var(--gold);line-height:1.3}
 #tabs b{display:block;font-size:16px}#tabs small{display:block;font-size:11px;color:inherit;opacity:.8}
 #tabs .on{background:var(--card);color:var(--green)}
+#ai{max-width:1048px;margin:12px auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}@media(max-width:1080px){#ai{margin:12px 16px 0}}#ai h3{margin:0}#ai .row{margin-top:8px}.chk{font-weight:400}
 #pick{max-width:1080px;margin:10px auto 0;padding:0 16px}#pick summary{color:var(--green);font-weight:600}.quiz{border-left:4px solid var(--red);padding-left:10px;margin:8px 0}.quiz label{margin-top:0}
 .flow{margin:14px 0 0;font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
 #steps{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--card);border-bottom:3px solid var(--red)}
@@ -52,13 +53,14 @@ body.wide main{grid-template-columns:minmax(0,1fr);max-width:1440px}body.wide .s
 </style>
 </head>
 <body>
-<header><h1>兵法推理<small>邏輯推理 × 孫子兵法</small></h1><select id="sel" aria-label="問題"></select><button type="button" id="new">＋ 新問題</button><button type="button" id="rm">刪除</button></header>
+<header><h1>兵法推理<small>邏輯推理 × 孫子兵法</small></h1><select id="sel" aria-label="問題"></select><button type="button" id="aibtn" aria-controls="ai">⚡ AI / API Key</button><button type="button" id="new">＋ 新問題</button><button type="button" id="rm">刪除</button></header>
 <nav id="tabs" aria-label="思考方法"></nav>
 <nav id="steps" aria-label="步驟"></nav>
+<section id="ai" hidden></section>
 <div id="pick"></div>
 <div id="guard" role="alert"></div>
 <main id="main"></main>
-<footer>內容只存在這個瀏覽器。只有在「概念構圖」「水平思考」分頁按 AI 一鍵完成時，才會把問題送到您所填金鑰的 AI 服務商。語音輸入使用瀏覽器的語音服務，聲音可能傳給該服務商。兵法篇章與步驟的對應是本 App 的解讀，不是原文的主張。</footer>
+<footer>內容只存在這個瀏覽器。只有在按 AI 一鍵完成時，才會把問題送到您所填金鑰的 AI 服務商。語音輸入使用瀏覽器的語音服務，聲音可能傳給該服務商。兵法篇章與步驟的對應是本 App 的解讀，不是原文的主張。</footer>
 <input type="file" id="file" accept="application/json" hidden>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -697,6 +699,84 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='new'){const n=blank();db.items[n.id]=n;db.cur=n.id;save();render()}
  else if(b.id==='rm'){if(!confirm('確定永久刪除這個問題？'))return;localStorage.removeItem(mk(S()));localStorage.removeItem(lk(S()));delete db.items[db.cur];const ids=Object.keys(db.items);if(ids.length)db.cur=ids[0];else{const n=blank();db.items[n.id]=n;db.cur=n.id}save();render()}
 });
+/* ---------- AI one-click for all four tabs (key is shared with the two embedded tools, never put in backups) ---------- */
+const PROVIDERS={gemini:['Google Gemini','gemini-3.8-flash'],openai:['ChatGPT (OpenAI)','gpt-6.2-sol'],claude:['Claude (Anthropic)','claude-sonnet-5-6']};
+const aiCfg=()=>{const c={provider:'gemini',keys:{},models:{},remember:true,...aiMem,...(get('sunzi.ai')||{})};if(!PROVIDERS[c.provider])c.provider='gemini';c.keys={...aiMem.keys,...c.keys};c.models=c.models||{};return c};
+let aiMem={keys:{}},aiRun=null,aiOpen=false;
+function aiSave(c){aiMem=c;put('sunzi.ai',c.remember?c:{...c,keys:{}})}
+function aiPanel(){
+ const c=aiCfg(),p=c.provider;$('#ai').hidden=!aiOpen;$('#aibtn').setAttribute('aria-expanded',aiOpen);
+ $('#ai').innerHTML=`<h3>⚡ AI 一鍵完成四個分頁</h3><p class="hint">先在「定問題」寫下問題。AI 只填空白處，不覆蓋你寫的內容；心情、最後選哪個、結果和回顧日期留給你。按下後，問題內容會送到你選的 AI 服務商，請勿輸入學生或個人資料。</p>
+ <label>AI 服務</label><select data-ai="provider">${Object.entries(PROVIDERS).map(([k,v])=>`<option value="${k}"${k===p?' selected':''}>${v[0]}</option>`).join('')}</select>
+ <label>API Key</label><input type="password" data-ai="key" autocomplete="off" spellcheck="false" value="${esc(c.keys[p]||'')}" placeholder="貼上這個服務的 API Key">
+ <label>模型</label><input type="text" data-ai="model" spellcheck="false" value="${esc(c.models[p]||PROVIDERS[p][1])}">
+ <label class="chk"><input type="checkbox" data-ai="remember"${c.remember?' checked':''}> 在這台裝置記住 Key（公用電腦請取消勾選）</label>
+ <div class="row"><button type="button" class="pri" id="airun">${aiRun?'停止':'⚡ 開始'}</button><button type="button" class="add" id="aiclear">清除所有 Key</button></div><p id="aimsg" role="status"></p>`;
+}
+const aiSay=m=>{const e=$('#aimsg');if(e)e.textContent=m};
+function aiPrompt(s){
+ const info={問題:s.title,重要性或背景:s.why,解決的樣子:s.done,已寫下的假設:s.beliefs.map(b=>b.text).filter(Boolean)};
+ return `你協助使用者用四種方法想清楚一個問題。全部用繁體中文（台灣用語），簡短具體。不要捏造事實、數據或引文；不知道的寫成待查證。\n資料：${JSON.stringify(info)}
+只回傳 JSON，不要 markdown：
+{"why":"","done":"","floor":"絕對不能失去的事","need":"對方最在意什麼","common":"雙方都想要的事",
+"beliefs":[{"text":"常被當成理所當然的假設","v":"待查證或只是習慣","note":"怎麼查證"}],
+"c":["處境概念1","處境概念2","處境概念3","出路概念1","出路概念2","出路概念3"],
+"l":[[起點概念序號0到5,"連結詞",終點概念序號0到5]],
+"H":["可挑戰的前提","理由"],"N":["概念扇的目的","做法1","做法2","做法3"],"P":["r或e或d或w或x","PO 刺激句","從刺激得到的點子"],"R":["隨機詞","聯想","點子"],"K":["黑帽風險"],"G":["綠帽創意"],
+"hats":{"white":"已知事實","red":"可能的感受","yellow":"好處","blue":"下一步怎麼管理"},
+"opts":[{"text":"方案","gain":1到5,"cost":1到5,"risk":1到5}],"stop":"停損條件","act":"下一個小行動",
+"notes":{${STEPS.map(x=>`"${x.c}":"回答：${x.q}"`).join(',')}}}
+beliefs 2到4個；l 至少5條且兩群之間要有連結；opts 2到3個。`;
+}
+async function aiCall(c,prompt,signal){
+ const p=c.provider,key=c.keys[p],model=c.models[p]||PROVIDERS[p][1];
+ const [url,h,body]=p==='gemini'?[`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{'x-goog-api-key':key},{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}]
+  :p==='openai'?['https://api.openai.com/v1/chat/completions',{Authorization:'Bearer '+key},{model,messages:[{role:'user',content:prompt}],response_format:{type:'json_object'}}]
+  :['https://api.anthropic.com/v1/messages',{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},{model,max_tokens:8000,messages:[{role:'user',content:prompt}]}];
+ let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...h},body:JSON.stringify(body),signal})}catch(e){if(e.name==='AbortError')throw e;throw new Error('連不到 AI 服務，請檢查網路。')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(r.status===401||r.status===403?'API Key 不正確或沒有權限。':r.status===404?'找不到這個模型，請檢查模型名稱。':r.status===429?'額度不足或呼叫太頻繁。':`AI 服務回應 ${r.status}：${String(j.error?.message||'').slice(0,150)}`);
+ const text=p==='gemini'?(j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join(''):p==='openai'?j.choices?.[0]?.message?.content||'':(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');
+ try{return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}catch(e){throw new Error('AI 回覆的格式讀不懂，請再試一次。')}
+}
+function aiFill(s,j){
+ const t=v=>typeof v==='string'?v.trim().slice(0,400):'',arr=v=>Array.isArray(v)?v:[],n=v=>Math.min(5,Math.max(1,Math.round(+v)||3));
+ for(const k of ['why','done','floor','need','common','stop','act'])if(!s[k].trim())s[k]=t(j[k]);
+ if(!s.beliefs.some(b=>b.text.trim()))s.beliefs=arr(j.beliefs).filter(b=>t(b?.text)).map(b=>({text:t(b.text),v:b.v==='只是習慣'?'只是習慣':'待查證',note:t(b.note)}));
+ if(!s.opts.some(o=>o.text.trim()))s.opts=arr(j.opts).filter(o=>t(o?.text)).map(o=>({text:t(o.text),gain:n(o.gain),cost:n(o.cost),risk:n(o.risk)}));
+ STEPS.forEach(x=>{const a=t(j.notes?.[x.c]);if(a&&!s.notes[x.c])s.notes[x.c]='AI 草稿：'+a});
+ const three=k=>{const v=arr(j[k]).map(t);return v[0]?v:null};
+ const c=arr(j.c).map(t).slice(0,6),d={c,l:arr(j.l).filter(x=>Array.isArray(x)&&c[x[0]]&&c[x[2]]&&x[0]!==x[2]).map(x=>[+x[0],t(x[1]),+x[2]]),H:three('H')||['',''],N:three('N')||[''],P:three('P')||['','',''],R:three('R')||['','',''],K:three('K')||[''],G:three('G')||['']};
+ seedMap(s);const m=get(mk(s)),own=(m.concepts||[]).some(x=>m.clusters.find(k=>k.id===x.cluster)?.name!=='假設');
+ if(!own&&c.length===6&&c.every(Boolean)){const g=demoMap(s,d);g.concepts.push(...m.concepts);g.clusters.push(...m.clusters);g.links.push(...(m.links||[]));put(mk(s),g)}
+ seedLat(s);const L=get(lk(s)),x=L?.items?.[L.cur];
+ if(x){const g=demoLat(s,d),mine=s.beliefs.map(b=>b.text);
+  if(d.H[0]&&(x.challenges||[]).every(y=>mine.includes(y.text)||y.why==='來自概念圖連最多的節點'))x.challenges=[...(x.challenges||[]),...g.challenges];
+  if(!x.fans?.length&&d.N[0])x.fans=g.fans;
+  if(!x.pos?.length&&d.P[1])x.pos=g.pos[0].type?g.pos:[{...g.pos[0],type:'reverse'}];
+  if(!x.randoms?.length&&d.R[0])x.randoms=g.randoms;
+  x.hats=x.hats||{};const h={black:d.K[0],green:d.G[0],...Object.fromEntries(['white','red','yellow','blue'].map(k=>[k,t(j.hats?.[k])]))};
+  Object.entries(h).forEach(([k,v])=>{if(v&&!x.hats[k])x.hats[k]=v});put(lk(s),L)}
+}
+async function aiGo(){
+ if(aiRun){aiRun.abort();return}
+ const c=aiCfg(),s=S();
+ if(!s.title.trim())return aiSay('請先到「定問題」寫下你在面對什麼問題。');
+ if(document.body.classList.contains('serious'))return aiSay('這類事情請依上方提示處理，不送 AI。');
+ if(!c.keys[c.provider])return aiSay('請先貼上這個服務的 API Key。');
+ const ctl=aiRun=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12e4);aiPanel();aiSay('AI 思考中，約需十幾秒到一分鐘…');
+ let msg='';
+ try{const j=await aiCall(c,aiPrompt(s),ctl.signal);
+  if(!db.items[s.id])msg='這個問題已刪除。';
+  else{db.cur=s.id;sync();aiFill(s,j);sync();save();render();msg='完成了。內容是 AI 草稿，請逐項查證再用。'}}
+ catch(e){msg=e.name==='AbortError'?'已停止。':e.message}
+ clearTimeout(timeout);aiRun=null;aiPanel();aiSay(msg);
+}
+document.addEventListener('input',e=>{const f=e.target.dataset.ai;if(!f)return;const c=aiCfg(),v=e.target.value;
+ if(f==='key')c.keys[c.provider]=v.trim();else if(f==='model')c.models[c.provider]=v.trim();else if(f==='remember')c.remember=e.target.checked;else c.provider=v;
+ aiSave(c);if(f==='provider')aiPanel()});
+$('#aibtn').onclick=()=>{aiOpen=!aiOpen;aiPanel()};
+$('#ai').addEventListener('click',e=>{if(e.target.id==='airun')aiGo();else if(e.target.id==='aiclear'){const c=aiCfg();c.keys={};aiMem={keys:{}};put('sunzi.ai',c);aiPanel();aiSay('已清除。')}});
 $('#sel').onchange=e=>{db.cur=e.target.value;save();render()};
 render();
 </script>
